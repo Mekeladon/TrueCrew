@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueCrew — HiFi Wireframe</title>
+<style>
+  :root {
+    --blue: #0b4f94;
+    --blue-dark: #083a6e;
+    --orange: #f07c2a;
+    --paper: #f7f6f1;
+    --ink: #1d232b;
+    --muted: #5f6b78;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  header {
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .75rem 1.25rem;
+    border-bottom: 4px solid var(--orange);
+  }
+  header h1 { font-size: 1.1rem; margin: 0; letter-spacing: .02em; }
+  header h1 span { font-weight: 400; opacity: .8; }
+  header .spacer { flex: 1; }
+  header a {
+    color: #fff;
+    text-decoration: none;
+    background: var(--orange);
+    padding: .45rem .9rem;
+    border-radius: 4px;
+    font-size: .85rem;
+    font-weight: 600;
+  }
+  header a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 0; }
+  nav {
+    background: #fff;
+    border-right: 1px solid #dde1e6;
+    overflow-y: auto;
+    padding: .75rem;
+  }
+  nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  nav button {
+    width: 100%;
+    display: grid;
+    gap: .35rem;
+    padding: .4rem;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+  }
+  nav button:hover { background: #eef3f9; }
+  nav button[aria-current="true"] { border-color: var(--orange); background: #fff6ef; }
+  nav img { width: 100%; display: block; border: 1px solid #dde1e6; border-radius: 3px; }
+  nav .label { font-size: .8rem; font-weight: 600; }
+  nav .num { color: var(--muted); font-weight: 400; margin-right: .3rem; }
+  main { overflow-y: auto; padding: 1.25rem; display: grid; justify-items: center; align-content: start; gap: .75rem; }
+  .bar {
+    width: 100%; max-width: 1100px;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .bar h2 { margin: 0; font-size: 1.15rem; color: var(--blue-dark); }
+  .bar .controls { display: flex; gap: .5rem; align-items: center; color: var(--muted); font-size: .85rem; }
+  .bar button {
+    border: 0; border-radius: 4px; background: var(--blue); color: #fff;
+    padding: .45rem .8rem; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .bar button:disabled { background: #b8c2cc; cursor: default; }
+  .frame {
+    width: 100%; max-width: 1100px;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(0,0,0,.12);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .frame img { width: 100%; height: auto; display: block; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    nav { border-right: 0; border-bottom: 1px solid #dde1e6; }
+    nav ol { grid-auto-flow: column; grid-auto-columns: 120px; overflow-x: auto; }
+    main { padding: .75rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>TrueCrew <span>— HiFi Wireframe</span></h1>
+  <div class="spacer"></div>
+  <a href="wireframe/HiFi%20Wireframe.pdf" download>Download PDF</a>
+</header>
+<div class="layout">
+  <nav aria-label="Wireframe screens"><ol id="list"></ol></nav>
+  <main>
+    <div class="bar">
+      <h2 id="title"></h2>
+      <div class="controls">
+        <button id="prev" type="button" aria-label="Previous screen">&larr; Prev</button>
+        <span id="count" aria-live="polite"></span>
+        <button id="next" type="button" aria-label="Next screen">Next &rarr;</button>
+      </div>
+    </div>
+    <div class="frame"><img id="screen" alt=""></div>
+  </main>
+</div>
+<script>
+  const screens = [
+    "Dashboard",
+    "Sign In / Create Account",
+    "Training",
+    "Manager",
+    "Module Manager",
+    "Lesson — Cashier Video",
+    "Lesson — Cashier Quiz",
+    "Certificate"
+  ];
+  const list = document.getElementById("list");
+  const img = document.getElementById("screen");
+  const title = document.getElementById("title");
+  const count = document.getElementById("count");
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const buttons = [];
+  let current = 0;
+
+  screens.forEach((name, i) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<img src="wireframe/pages/page-${i + 1}.png" alt="" loading="lazy">
+      <span class="label"><span class="num">${i + 1}.</span>${name}</span>`;
+    b.addEventListener("click", () => show(i));
+    li.appendChild(b);
+    list.appendChild(li);
+    buttons.push(b);
+  });
+
+  function show(i) {
+    current = Math.max(0, Math.min(screens.length - 1, i));
+    img.src = `wireframe/pages/page-${current + 1}.png`;
+    img.alt = `TrueCrew wireframe: ${screens[current]}`;
+    title.textContent = screens[current];
+    count.textContent = `${current + 1} / ${screens.length}`;
+    prev.disabled = current === 0;
+    next.disabled = current === screens.length - 1;
+    buttons.forEach((b, j) => b.setAttribute("aria-current", j === current ? "true" : "false"));
+    document.querySelector("main").scrollTop = 0;
+    history.replaceState(null, "", `#${current + 1}`);
+  }
+
+  prev.addEventListener("click", () => show(current - 1));
+  next.addEventListener("click", () => show(current + 1));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
+  });
+
+  const start = parseInt(location.hash.slice(1), 10);
+  show(Number.isFinite(start) ? start - 1 : 0);
+</script>
+</body>
+</html>
