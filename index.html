@@ -40,7 +40,7 @@ html[data-mode=dark]{--bg:#1c1b26;--ink:#f1f1ea;--surface:#262535;--page:#14273a
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;transition:background-color .25s,color .25s;min-height:100vh}
 body[data-skin=new]{background:var(--page)}
-h1,h2,h3{font-family:var(--head);font-variant:small-caps;font-weight:700;font-synthesis:none;letter-spacing:.02em;margin:0;line-height:1.05}
+h1,h2,h3{font-family:var(--head);font-variant:small-caps;font-weight:700;font-synthesis-weight:none;letter-spacing:.02em;margin:0;line-height:1.05}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -68,7 +68,7 @@ nav a[aria-current=page]{text-decoration:underline;text-underline-offset:6px;tex
 .ht{position:absolute;left:0;top:0;height:100%;aspect-ratio:237/240;background:var(--dotc);-webkit-mask:url(img/halftone.svg) 0 0/100% 100% no-repeat;mask:url(img/halftone.svg) 0 0/100% 100% no-repeat;pointer-events:none}
 .hin{position:relative;height:100%;max-width:700px;margin:0 auto;padding:0 clamp(16px,6vw,60px);display:flex;align-items:center;justify-content:space-between;gap:16px}
 .hero h1{font-size:clamp(30px,4.6vw,46px)}
-.hpct{font-family:var(--head);font-weight:700;font-synthesis:none;font-size:clamp(30px,4.6vw,46px)}
+.hpct{font-family:var(--head);font-weight:700;font-synthesis-weight:none;font-size:clamp(30px,4.6vw,46px)}
 .brandrow{position:relative;height:100%;max-width:860px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:10px 24px}
 .brandrow img{width:min(250px,50vw);height:auto}
 .tag{font-weight:800;font-size:clamp(16px,2.2vw,21px)}
@@ -102,7 +102,7 @@ main{max-width:700px;margin:0 auto;padding:0 16px 70px;display:grid;gap:30px}
 .btn.dark{background:var(--capbg);color:var(--capink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .link{background:none;border:0;color:inherit;font-style:italic;font-weight:600;cursor:pointer;padding:10px 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.bigbtn{font-family:var(--head);font-weight:700;font-synthesis:none;font-variant:small-caps;font-size:clamp(20px,3vw,26px);letter-spacing:.03em;background:none;border:0;cursor:pointer;color:inherit;padding:6px 0;min-height:44px}
+.bigbtn{font-family:var(--head);font-weight:700;font-synthesis-weight:none;font-variant:small-caps;font-size:clamp(20px,3vw,26px);letter-spacing:.03em;background:none;border:0;cursor:pointer;color:inherit;padding:6px 0;min-height:44px}
 .bigbtn:disabled{opacity:1;cursor:default}
 .arrowbtn{background:none;border:0;cursor:pointer;padding:0;display:grid;min-width:48px;min-height:48px;place-items:center;color:#fff}
 
@@ -120,7 +120,7 @@ main{max-width:700px;margin:0 auto;padding:0 16px 70px;display:grid;gap:30px}
 .cap{display:block;background:var(--capbg);color:var(--capink);font-weight:800;font-size:14px;margin-top:10px;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty .thumb{background:rgba(128,140,160,.25);color:var(--muted);font-weight:700}
 .pct{flex:0 0 130px;align-self:center;text-align:center}
-.pct b{display:block;font-family:var(--head);font-weight:700;font-synthesis:none;font-size:42px;line-height:1}
+.pct b{display:block;font-family:var(--head);font-weight:700;font-synthesis-weight:none;font-size:42px;line-height:1}
 .pct span{display:block;background:var(--accent);color:#fff;font-weight:800;margin-top:8px;padding:3px}
 .sub{font-family:var(--body);font-variant:normal;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;margin:4px 0 12px;color:var(--muted)}.sub~.sub{margin-top:18px}
 .rep tr.grp th{background:#dbe6f1;color:#00406f;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px}
@@ -155,8 +155,8 @@ textarea.field{min-height:150px;resize:vertical;line-height:1.5}
 .opt.right{background:#2e7d4f}.opt.wrong{background:#272635;border-color:#ff8a8a}
 .qmsg{font-weight:800;margin:0}
 .cert{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;padding-block:10px 20px}
-.cert .role{background:var(--accent);color:#fff;font-family:var(--head);font-weight:700;font-synthesis:none;font-size:clamp(26px,4.5vw,38px);text-align:center;padding:20px 10px;font-variant:small-caps}
-.cert .date{font-family:var(--head);font-weight:700;font-synthesis:none;font-size:clamp(22px,3.5vw,30px);text-align:center;margin-top:12px}
+.cert .role{background:var(--accent);color:#fff;font-family:var(--head);font-weight:700;font-synthesis-weight:none;font-size:clamp(26px,4.5vw,38px);text-align:center;padding:20px 10px;font-variant:small-caps}
+.cert .date{font-family:var(--head);font-weight:700;font-synthesis-weight:none;font-size:clamp(22px,3.5vw,30px);text-align:center;margin-top:12px}
 .cert img{width:100%;max-width:220px;justify-self:center}
 @media(max-width:520px){.cert{grid-template-columns:1fr}}
 
@@ -199,6 +199,11 @@ table.rep{width:100%;min-width:520px;border-collapse:collapse;table-layout:fixed
 .logdate{font-weight:800;font-size:15px;color:var(--muted)}
 .logdate span{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;font-size:12px;padding:2px 8px}
 .logitem+.logitem{margin-top:14px}
+.before{margin:0 0 14px;display:inline-block}
+.before a{display:block;width:240px;max-width:100%;border:2px solid var(--ink);box-shadow:0 3px 5px rgba(0,0,0,.3);line-height:0}
+.before a:hover{border-color:var(--accent)}
+.before img{width:100%;height:auto;aspect-ratio:16/10;display:block}
+.before figcaption{font-size:13px;font-weight:700;color:var(--muted);margin-top:6px;max-width:240px}
 .logitem h3{font-family:var(--body);font-variant:normal;font-weight:800;font-size:17px;letter-spacing:0;line-height:1.3;margin:0 0 6px}
 .logitem ul{margin:0;padding-left:20px}.logitem li{margin-bottom:4px}
 .logwhere{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin-left:6px}
@@ -254,7 +259,13 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
- {date:'12/7/2026',version:'1.2',items:[
+ {date:'12/7/2026',version:'1.3',before:{img:'v1.3-before.jpg',caption:'Change Log page in version 1.2, before pictures were added'},items:[
+  {title:'Before pictures on the Change Log',where:'App',notes:[
+   'Each version on this page now shows a small picture of what the wireframes looked like just before that update. Click a picture to see it larger.',
+   'The pictures are real screenshots of the earlier versions, rebuilt from the saved history and shown with the fonts they used then. The first one is the original HiFi Wireframe PDF.']},
+  {title:'Header lettering fixed',where:'App',notes:[
+   'Version 1.2 stopped headers from showing in small capitals when the stand-in header font is used. Headers show in small capitals again, as in the wireframes.']}]},
+ {date:'12/7/2026',version:'1.2',before:{img:'v1.2-before.jpg',caption:'Settings in version 1.1, before the brand fonts and Change Log'},items:[
   {title:'Brand fonts',where:'App',notes:[
    'Headers (page titles, card headings, big buttons, percentages, certificates) now use Brothers Bold, and body text uses Gotham Rounded, as set in the Brand Guide.',
    'Gotham Rounded was listed after the stand-in font before, so it never showed. It now comes first.',
@@ -262,13 +273,13 @@ const CHANGELOG=[
   {title:'Change Log page',where:'App',notes:[
    'Added this Change Log, opened from Settings (profile picture → Settings → View Change Log).',
    'It lists every change made to the wireframes through Claude, newest first.']}]},
- {date:'12/2/2026',version:'1.1',items:[
+ {date:'12/2/2026',version:'1.1',before:{img:'v1.1-before.jpg',caption:'GitHub Pages earlier on 12/2: a viewer for the HiFi Wireframe PDF screens'},items:[
   {title:'Wireframe app published to GitHub Pages',where:'GitHub',notes:[
    'Put the working TrueCrew wireframe app on the main and claude branches of the GitHub repository so GitHub Pages can serve it.',
    'This replaced a page made earlier the same day that only showed the HiFi Wireframe PDF screens as pictures.']},
   {title:'claude branch created',where:'GitHub',notes:[
    'Created the claude branch in the TrueCrew repository. Changes are made there and copied to main.']}]},
- {date:'Before 12/2/2026',version:'1.0',items:[
+ {date:'Before 12/2/2026',version:'1.0',before:{img:'v1.0-before.jpg',caption:'The original HiFi Wireframe (PDF), Dashboard screen'},items:[
   {title:'Clickable wireframe app built from the HiFi Wireframes',where:'App',notes:[
    'Built in an earlier Claude chat. The individual changes from that chat were not recorded, so this entry sums up what the app had at that point.',
    'Crew screens: sign in and sign up, dashboard, training, video lessons, quizzes and certificates.',
@@ -500,7 +511,7 @@ function settings(){
 /* ---------- change log page ---------- */
 function changelog(){
  hero('Change Log');
- $('main').innerHTML=`<section class="card"><h2>What's Changed</h2><div class="log">${CHANGELOG.map(d=>`<div class="logday"><div class="logdate">${esc(d.date)}<br><span>Version ${esc(d.version)}</span></div><div>${d.items.map(it=>`<div class="logitem"><h3>${esc(it.title)}<span class="logwhere">${esc(it.where)}</span></h3><ul>${it.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')}</div></div>`).join('')}</div></section>
+ $('main').innerHTML=`<section class="card"><h2>What's Changed</h2><div class="log">${CHANGELOG.map(d=>`<div class="logday"><div class="logdate">${esc(d.date)}<br><span>Version ${esc(d.version)}</span></div><div>${d.before?`<figure class="before"><a href="img/changelog/${esc(d.before.img)}" target="_blank" rel="noopener" aria-label="Open larger picture: ${esc(d.before.caption)}"><img src="img/changelog/${esc(d.before.img)}" alt="${esc(d.before.caption)}" loading="lazy" width="640" height="400"></a><figcaption>Before: ${esc(d.before.caption)}</figcaption></figure>`:''}${d.items.map(it=>`<div class="logitem"><h3>${esc(it.title)}<span class="logwhere">${esc(it.where)}</span></h3><ul>${it.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')}</div></div>`).join('')}</div></section>
  <button class="link" data-go="account-settings" style="justify-self:start;font-size:16px">← Back to Settings</button>`;
 }
 

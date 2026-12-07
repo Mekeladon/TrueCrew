@@ -1,9 +1,24 @@
 # TrueCrew Change Log
 
-Every change made to the TrueCrew wireframes through Claude, newest first.
+Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.3 — 12/7/2026
+
+<img src="img/changelog/v1.3-before.jpg" width="240" alt="Before: Change Log page in version 1.2"><br>
+*Before: Change Log page in version 1.2, before pictures were added*
+
+### Before pictures on the Change Log (App)
+- Each version on the Change Log now shows a small picture of what the wireframes looked like just before that update. Click a picture to see it larger.
+- The pictures are real screenshots of the earlier versions, rebuilt from the saved history and shown with the fonts they used then. The first one is the original HiFi Wireframe PDF.
+
+### Header lettering fixed (App)
+- Version 1.2 stopped headers from showing in small capitals when the stand-in header font is used. Headers show in small capitals again, as in the wireframes.
+
 ## Version 1.2 — 12/7/2026
+
+<img src="img/changelog/v1.2-before.jpg" width="240" alt="Before: Settings in version 1.1"><br>
+*Before: Settings in version 1.1, before the brand fonts and Change Log*
 
 ### Brand fonts (App)
 - Headers (page titles, card headings, big buttons, percentages, certificates) now use **Brothers Bold**, and body text uses **Gotham Rounded**, as set in the Brand Guide.
@@ -16,6 +31,9 @@ The same list appears in the app under **Settings → Change Log** (the `CHANGEL
 
 ## Version 1.1 — 12/2/2026
 
+<img src="img/changelog/v1.1-before.jpg" width="240" alt="Before: PDF viewer page"><br>
+*Before: GitHub Pages earlier on 12/2, a viewer for the HiFi Wireframe PDF screens*
+
 ### Wireframe app published to GitHub Pages (GitHub)
 - Put the working TrueCrew wireframe app on the `main` and `claude` branches so GitHub Pages can serve it.
 - This replaced a page made earlier the same day that only showed the HiFi Wireframe PDF screens as pictures.
@@ -24,6 +42,9 @@ The same list appears in the app under **Settings → Change Log** (the `CHANGEL
 - Created the `claude` branch. Changes are made there and copied to `main`.
 
 ## Version 1.0 — before 12/2/2026
+
+<img src="img/changelog/v1.0-before.jpg" width="240" alt="Before: original HiFi Wireframe PDF"><br>
+*Before: the original HiFi Wireframe (PDF), Dashboard screen*
 
 ### Clickable wireframe app built from the HiFi Wireframes (App)
 - Built in an earlier Claude chat. The individual changes from that chat were not recorded, so this entry sums up what the app had at that point.
