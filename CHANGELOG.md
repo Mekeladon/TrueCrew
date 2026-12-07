@@ -3,6 +3,19 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.6 — 12/7/2026
+
+<img src="img/changelog/v1.6-before.jpg" width="240" alt="Before: Overall Training Report in version 1.5"><br>
+*Before: Overall Training Report in version 1.5, with 7 positions*
+
+### All Culver's positions, with starter modules (App)
+- Front of House is now Cashier, Set, Drive Thru, Runner and Custard. Back of House is now Dishes, Fryer, Buns, Grill, Middle and Prep.
+- A new General category has a Food Safety module and a Manager module.
+- Every position has a basic training module: two or three lessons, each with a short reading and a two-question quiz, plus a spot for a training video in the first lesson. Cashier keeps its existing lessons.
+- The lessons use general food-service practice and public Culver's details, such as ButterBurgers and Fresh Frozen Custard. Managers can change any of it in Edit Module.
+- Runner, Custard, Buns, Middle, Prep, Food Safety and Manager have simple brand-colored pictures until real photos are added.
+- Digital was removed because it is not on the new list, along with its certificate on Priya Shah. Fryers is now named Fryer.
+
 ## Version 1.5 — 12/7/2026
 
 <img src="img/changelog/v1.5-before.jpg" width="240" alt="Before: Fryers drop-down in version 1.4"><br>
