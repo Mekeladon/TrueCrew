@@ -3,6 +3,24 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.11 — 12/7/2026
+
+<img src="img/changelog/v1.11-before.jpg" width="240" alt="Before: Overall Training Report in version 1.10"><br>
+*Before: Overall Training Report in version 1.10, with no goals*
+
+### Training goals in the Overall Training Report (App)
+- A new Goal column on the far right shows how many people management wants trained on each position. Managers can type a new number right in the report. It saves as soon as they leave the box, and clearing the box removes the goal.
+- Each Crew ready to work it bar has a dark vertical line where the goal falls, so you can see how far the crew is from it. The count turns green once the goal is met. The line turns red if the goal is higher than the number of employees.
+- Every position starts with a sample goal. The Goal column and goal lines are in the PDF too, and Copy includes the goals.
+
+### Required switch in Edit Module (App)
+- Edit Module and Create Module have a Required switch. A required module is assigned to every employee who is not trained on it, including new hires.
+- Turning Required off stops automatic assigning. People who already have the module keep it until a manager unassigns it.
+- Crew Handbook and Food Safety start out required.
+
+### Shorter Required label (App)
+- On the employee page, required modules now just say Required instead of Required for everyone.
+
 ## Version 1.10 — 12/7/2026
 
 <img src="img/changelog/v1.10-before.jpg" width="240" alt="Before: Andrew's Training page in version 1.9"><br>
