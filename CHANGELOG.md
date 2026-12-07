@@ -3,6 +3,17 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.5 — 12/7/2026
+
+<img src="img/changelog/v1.5-before.jpg" width="240" alt="Before: Fryers drop-down in version 1.4"><br>
+*Before: Fryers drop-down in version 1.4, with no way to assign from it*
+
+### Assign training from the report drop-down (App)
+- In the Overall Training Report drop-down, everyone under Not started now has an Assign button. It assigns that position to them right away, and they move to In training. You no longer have to open their employee page.
+- For someone who requested the training, the button says Approve and approves their request.
+- Assign all, at the bottom of Not started, assigns the position to everyone in that list at once.
+- The drop-down stays open after assigning, so you can keep going.
+
 ## Version 1.4 — 12/7/2026
 
 <img src="img/changelog/v1.4-before.jpg" width="240" alt="Before: Overall Training Report in version 1.3"><br>
