@@ -3,6 +3,26 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.9 — 12/7/2026
+
+<img src="img/changelog/v1.9-before.jpg" width="240" alt="Before: dashboard announcements in version 1.8"><br>
+*Before: Dashboard announcements in version 1.8, with no way to acknowledge them*
+
+### Acknowledge announcements (App)
+- Each announcement on the dashboard now has an Acknowledge button. New ones are marked with an orange edge and a count of how many are new.
+- After you acknowledge one, it shows the date you did.
+- Managers see how many people have acknowledged each announcement. On the Manager page, they can open it to see who has acknowledged it and when, and who has not yet.
+- New announcements count as acknowledged by the manager who posts them.
+
+### Crew Handbook module (App)
+- A new Crew Handbook module in General covers the basics every employee needs: Showing Up (schedules, shift swaps, calling off, staying home when sick), Looking the Part (uniform and appearance) and Working Together (following the training as the one correct way, handling upset guests, respect and reporting).
+- It has three lessons with readings and quizzes, plus a video spot. Chad and Gavin are already trained on it.
+
+### Download reports as PDF (App)
+- Manager → Reports has a new Download PDF button that saves the selected report as a PDF file.
+- The Overall Training Report PDF has the position table and coverage bars, plus who is trained, in training and not started for every position. The Employee Training Report PDF shows each position's status, certified date and progress.
+- Copy is still there for pasting into a doc or sheet.
+
 ## Version 1.8 — 12/7/2026
 
 <img src="img/changelog/v1.8-before.jpg" width="240" alt="Before: Cashier drop-down in version 1.7"><br>
