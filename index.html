@@ -7,19 +7,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+<script>
+/* BRAND FONTS — Brothers Bold (headers) and Gotham Rounded (body), per the Brand Guide.
+   They are licensed fonts, so they are not stored in this repo. The page uses them from:
+   1. a copy installed on the viewer's computer (works now on any computer that has them),
+   2. an Adobe Fonts web project: paste its project ID below (Brothers is on Adobe Fonts),
+   3. licensed webfont files placed in fonts/ (see fonts/README.md) — set SELF_HOSTED to true.
+   Alfa Slab One and Nunito are the free stand-ins shown when a brand font is not available. */
+window.TC_FONTS={ADOBE_PROJECT_ID:'',SELF_HOSTED:false};
+(function(f){
+ if(f.ADOBE_PROJECT_ID){var l=document.createElement('link');l.rel='stylesheet';l.href='https://use.typekit.net/'+f.ADOBE_PROJECT_ID+'.css';document.head.appendChild(l)}
+ if(f.SELF_HOSTED){var k=document.createElement('link');k.rel='stylesheet';k.href='fonts/fonts.css';document.head.appendChild(k)}
+})(window.TC_FONTS);
+</script>
 <style>
 /* VOICE: friendly crew-room training app, plain-spoken.
    IDEA: the TrueCrew HiFi wireframes made real — cream training cards on Culver's-blue, blue manager panels on cream.
    PICTURE: photo lesson tiles, a video player, quiz buttons and a ribbon certificate.
    COLOUR and TYPE: brand guide — #FFFFFA light, #272635 dark, #F0803C accent, #005696 blue; slab small-caps headers, rounded body.
    LAYOUT: nav bar, halftone hero with page title, stacked 660px cards, as in the wireframes. */
-:root{--blue:#005696;--accent:#F0803C;--dark:#272635;--cream:#FFFFFA;--bg:#FFFFFA;--ink:#272635;--surface:#FFFFFA;--page:#6699BE;--capbg:#272635;--capink:#fff;--dotc:#00508C;--muted:#5d5c6e;color-scheme:light}
+@font-face{font-family:"TC Head";font-weight:700;font-style:normal;src:local("Brothers Bold"),local("BrothersOT-Bold"),local("Brothers-Bold"),local("BrothersBold")}
+@font-face{font-family:"TC Body";font-weight:300;font-style:normal;src:local("Gotham Rounded Light"),local("GothamRounded-Light")}
+@font-face{font-family:"TC Body";font-weight:400;font-style:normal;src:local("Gotham Rounded Book"),local("GothamRounded-Book")}
+@font-face{font-family:"TC Body";font-weight:400;font-style:italic;src:local("Gotham Rounded Book Italic"),local("GothamRounded-BookItalic")}
+@font-face{font-family:"TC Body";font-weight:500;font-style:normal;src:local("Gotham Rounded Medium"),local("GothamRounded-Medium")}
+@font-face{font-family:"TC Body";font-weight:500;font-style:italic;src:local("Gotham Rounded Medium Italic"),local("GothamRounded-MediumItalic")}
+@font-face{font-family:"TC Body";font-weight:700;font-style:normal;src:local("Gotham Rounded Bold"),local("GothamRounded-Bold")}
+@font-face{font-family:"TC Body";font-weight:700;font-style:italic;src:local("Gotham Rounded Bold Italic"),local("GothamRounded-BoldItalic")}
+:root{--head:"TC Head","Brothers","Alfa Slab One",Georgia,serif;--body:"TC Body","Gotham Rounded","Gotham Rounded SSm",Nunito,system-ui,sans-serif;--blue:#005696;--accent:#F0803C;--dark:#272635;--cream:#FFFFFA;--bg:#FFFFFA;--ink:#272635;--surface:#FFFFFA;--page:#6699BE;--capbg:#272635;--capink:#fff;--dotc:#00508C;--muted:#5d5c6e;color-scheme:light}
 html[data-mode=dark]{--bg:#1c1b26;--ink:#f1f1ea;--surface:#262535;--page:#14273a;--capbg:#FFFFFA;--capink:#272635;--dotc:#a9cdf0;--muted:#b9b8c6;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,"Gotham Rounded",system-ui,sans-serif;overflow-x:clip;transition:background-color .25s,color .25s;min-height:100vh}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;transition:background-color .25s,color .25s;min-height:100vh}
 body[data-skin=new]{background:var(--page)}
-h1,h2,h3{font-family:"Brothers","Alfa Slab One",Georgia,serif;font-variant:small-caps;font-weight:400;letter-spacing:.02em;margin:0;line-height:1.05}
+h1,h2,h3{font-family:var(--head);font-variant:small-caps;font-weight:700;font-synthesis:none;letter-spacing:.02em;margin:0;line-height:1.05}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -47,7 +68,7 @@ nav a[aria-current=page]{text-decoration:underline;text-underline-offset:6px;tex
 .ht{position:absolute;left:0;top:0;height:100%;aspect-ratio:237/240;background:var(--dotc);-webkit-mask:url(img/halftone.svg) 0 0/100% 100% no-repeat;mask:url(img/halftone.svg) 0 0/100% 100% no-repeat;pointer-events:none}
 .hin{position:relative;height:100%;max-width:700px;margin:0 auto;padding:0 clamp(16px,6vw,60px);display:flex;align-items:center;justify-content:space-between;gap:16px}
 .hero h1{font-size:clamp(30px,4.6vw,46px)}
-.hpct{font-family:"Alfa Slab One",serif;font-size:clamp(30px,4.6vw,46px)}
+.hpct{font-family:var(--head);font-weight:700;font-synthesis:none;font-size:clamp(30px,4.6vw,46px)}
 .brandrow{position:relative;height:100%;max-width:860px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:10px 24px}
 .brandrow img{width:min(250px,50vw);height:auto}
 .tag{font-weight:800;font-size:clamp(16px,2.2vw,21px)}
@@ -81,7 +102,7 @@ main{max-width:700px;margin:0 auto;padding:0 16px 70px;display:grid;gap:30px}
 .btn.dark{background:var(--capbg);color:var(--capink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .link{background:none;border:0;color:inherit;font-style:italic;font-weight:600;cursor:pointer;padding:10px 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.bigbtn{font-family:"Alfa Slab One",serif;font-variant:small-caps;font-size:clamp(20px,3vw,26px);letter-spacing:.03em;background:none;border:0;cursor:pointer;color:inherit;padding:6px 0;min-height:44px}
+.bigbtn{font-family:var(--head);font-weight:700;font-synthesis:none;font-variant:small-caps;font-size:clamp(20px,3vw,26px);letter-spacing:.03em;background:none;border:0;cursor:pointer;color:inherit;padding:6px 0;min-height:44px}
 .bigbtn:disabled{opacity:1;cursor:default}
 .arrowbtn{background:none;border:0;cursor:pointer;padding:0;display:grid;min-width:48px;min-height:48px;place-items:center;color:#fff}
 
@@ -99,9 +120,9 @@ main{max-width:700px;margin:0 auto;padding:0 16px 70px;display:grid;gap:30px}
 .cap{display:block;background:var(--capbg);color:var(--capink);font-weight:800;font-size:14px;margin-top:10px;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty .thumb{background:rgba(128,140,160,.25);color:var(--muted);font-weight:700}
 .pct{flex:0 0 130px;align-self:center;text-align:center}
-.pct b{display:block;font-family:"Alfa Slab One",serif;font-size:42px;line-height:1;font-weight:400}
+.pct b{display:block;font-family:var(--head);font-weight:700;font-synthesis:none;font-size:42px;line-height:1}
 .pct span{display:block;background:var(--accent);color:#fff;font-weight:800;margin-top:8px;padding:3px}
-.sub{font-family:Nunito,sans-serif;font-variant:normal;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;margin:4px 0 12px;color:var(--muted)}.sub~.sub{margin-top:18px}
+.sub{font-family:var(--body);font-variant:normal;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;margin:4px 0 12px;color:var(--muted)}.sub~.sub{margin-top:18px}
 .rep tr.grp th{background:#dbe6f1;color:#00406f;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px}
 .prose p{margin:0 0 14px;font-size:17px;max-width:65ch}.prose ul{margin:0 0 14px;padding-left:22px;font-size:17px}.prose li{margin-bottom:6px}
 .blk{width:100%;background:rgba(255,255,255,.1);padding:14px;text-align:left;display:grid;gap:10px}
@@ -134,8 +155,8 @@ textarea.field{min-height:150px;resize:vertical;line-height:1.5}
 .opt.right{background:#2e7d4f}.opt.wrong{background:#272635;border-color:#ff8a8a}
 .qmsg{font-weight:800;margin:0}
 .cert{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;padding-block:10px 20px}
-.cert .role{background:var(--accent);color:#fff;font-family:"Alfa Slab One",serif;font-size:clamp(26px,4.5vw,38px);text-align:center;padding:20px 10px;font-variant:small-caps}
-.cert .date{font-family:"Alfa Slab One",serif;font-size:clamp(22px,3.5vw,30px);text-align:center;margin-top:12px}
+.cert .role{background:var(--accent);color:#fff;font-family:var(--head);font-weight:700;font-synthesis:none;font-size:clamp(26px,4.5vw,38px);text-align:center;padding:20px 10px;font-variant:small-caps}
+.cert .date{font-family:var(--head);font-weight:700;font-synthesis:none;font-size:clamp(22px,3.5vw,30px);text-align:center;margin-top:12px}
 .cert img{width:100%;max-width:220px;justify-self:center}
 @media(max-width:520px){.cert{grid-template-columns:1fr}}
 
@@ -169,6 +190,20 @@ table.rep{width:100%;min-width:520px;border-collapse:collapse;table-layout:fixed
 .confirm{background:#fff;color:#111;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
 .check{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}.check input{width:20px;height:20px}
 
+/* change log */
+.lnk{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lnk p{margin:0;max-width:44ch}
+.log{display:grid;gap:0}
+.logday{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 24px;padding:18px 0;border-top:1px solid rgba(128,128,140,.35)}
+.logday:first-child{border-top:0;padding-top:4px}
+.logdate{font-weight:800;font-size:15px;color:var(--muted)}
+.logdate span{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;font-size:12px;padding:2px 8px}
+.logitem+.logitem{margin-top:14px}
+.logitem h3{font-family:var(--body);font-variant:normal;font-weight:800;font-size:17px;letter-spacing:0;line-height:1.3;margin:0 0 6px}
+.logitem ul{margin:0;padding-left:20px}.logitem li{margin-bottom:4px}
+.logwhere{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin-left:6px}
+html[data-mode=dark] .logwhere{color:#a9cdf0}
+@media(max-width:560px){.logday{grid-template-columns:1fr}}
 /* settings */
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink)}
 .seg label{position:relative;display:grid;place-items:center;gap:4px;padding:14px 6px;cursor:pointer;font-weight:800;text-align:center}
@@ -214,6 +249,31 @@ const PLAY='<svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><
 const PAUSE='<svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><rect x="4" y="3" width="8" height="26" fill="currentColor"/><rect x="18" y="3" width="8" height="26" fill="currentColor"/></svg>';
 const GEAR='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---------- change log ----------
+   Every change made to the TrueCrew wireframes through Claude. Newest first.
+   Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
+const CHANGELOG=[
+ {date:'12/7/2026',version:'1.2',items:[
+  {title:'Brand fonts',where:'App',notes:[
+   'Headers (page titles, card headings, big buttons, percentages, certificates) now use Brothers Bold, and body text uses Gotham Rounded, as set in the Brand Guide.',
+   'Gotham Rounded was listed after the stand-in font before, so it never showed. It now comes first.',
+   'The fonts load from a copy installed on the computer, an Adobe Fonts web project, or licensed webfont files. Alfa Slab One and Nunito only show when a brand font is not available.']},
+  {title:'Change Log page',where:'App',notes:[
+   'Added this Change Log, opened from Settings (profile picture → Settings → View Change Log).',
+   'It lists every change made to the wireframes through Claude, newest first.']}]},
+ {date:'12/2/2026',version:'1.1',items:[
+  {title:'Wireframe app published to GitHub Pages',where:'GitHub',notes:[
+   'Put the working TrueCrew wireframe app on the main and claude branches of the GitHub repository so GitHub Pages can serve it.',
+   'This replaced a page made earlier the same day that only showed the HiFi Wireframe PDF screens as pictures.']},
+  {title:'claude branch created',where:'GitHub',notes:[
+   'Created the claude branch in the TrueCrew repository. Changes are made there and copied to main.']}]},
+ {date:'Before 12/2/2026',version:'1.0',items:[
+  {title:'Clickable wireframe app built from the HiFi Wireframes',where:'App',notes:[
+   'Built in an earlier Claude chat. The individual changes from that chat were not recorded, so this entry sums up what the app had at that point.',
+   'Crew screens: sign in and sign up, dashboard, training, video lessons, quizzes and certificates.',
+   'Manager screens: reports, create and edit modules, assign training, manage employees and announcements.',
+   'Settings with light and dark themes, and demo tools.']}]}];
 
 /* ---------- data ---------- */
 const seed=()=>({
@@ -267,14 +327,14 @@ const status=(e,id)=>e.trained.includes(id)?'tr':e.assigned.includes(id)||e.prog
 const STAT={tr:'Trained',ip:'In training',as:'Assigned',rq:'Requested',no:'Not started'};
 const pic=(k,alt='')=>k?`<img src="img/${esc(k)}.jpg" alt="${esc(alt)}">`:'';
 const photo=e=>e.photo?`img/${e.photo}.jpg`:'';
-const initials=e=>`<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#F0803C"/><text x="20" y="26" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="16" fill="#fff">${esc((e.first[0]||'')+(e.last[0]||''))}</text></svg>`;
+const initials=e=>`<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#F0803C"/><text x="20" y="26" text-anchor="middle" font-family="'TC Body','Gotham Rounded',Nunito,sans-serif" font-weight="800" font-size="16" fill="#fff">${esc((e.first[0]||'')+(e.last[0]||''))}</text></svg>`;
 const face=e=>e.photo?`<img src="${photo(e)}" alt="">`:initials(e);
 
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)};
 const tile=({cap,img,cls='',attrs='',over=''})=>`<button class="tile ${cls}" ${attrs}><div class="thumb ${cls.includes('locked')?'locked':''}">${pic(img)}${over}</div><span class="cap">${esc(cap)}</span></button>`;
 
 /* ---------- shell ---------- */
-const ROUTES={login,dashboard,training,learn,cert,manager,module:editor,employee,'account-settings':settings};
+const ROUTES={login,dashboard,training,learn,cert,manager,module:editor,employee,'account-settings':settings,changelog};
 const SKIN={login:'classic',manager:'classic',module:'classic',employee:'classic'};
 let vid=null;const stopVideo=()=>{if(vid){clearInterval(vid);vid=null}};
 function go(r){if(location.hash==='#'+r)render();else location.hash=r}
@@ -285,7 +345,7 @@ function render(){
  if(['manager','module','employee'].includes(r)&&!me()?.mgr){if(location.hash.slice(1)===r)history.replaceState(null,'','#dashboard');r='dashboard'}
  stopVideo();const M0=$('main');M0.oninput=M0.onchange=M0.onclick=null;
  document.body.dataset.skin=SKIN[r]||'new';
- const navR={learn:'training',cert:'training',module:'manager',employee:'manager'}[r]||r;
+ const navR={learn:'training',cert:'training',module:'manager',employee:'manager',changelog:'account-settings'}[r]||r;
  const u=me();
  $('nav').innerHTML=u?[['dashboard','Dashboard'],['manager','Manager'],['training','Training']].filter(([k])=>k!=='manager'||u.mgr).map(([k,l])=>`<a href="#${k}" ${navR===k?'aria-current="page"':''}>${l}</a>`).join('')+
   `<div class="who"><button class="avatar" id="avatar" aria-label="Profile menu for ${esc(full(u))}" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">${face(u)}</button>
@@ -427,6 +487,7 @@ function settings(){
   <label><span class="sr">Last name</span><input class="field" id="sL" value="${esc(e.last)}" placeholder="Last Name"></label></div>
   <label><span class="sr">Email</span><input class="field" id="sE" type="email" value="${esc(e.email)}" placeholder="Email"></label>
   <button class="btn acc">Save Profile</button></form>
+ <section class="card"><h2>Change Log</h2><div class="lnk"><p>Every change made to these wireframes through Claude, newest first. Latest: version ${esc(CHANGELOG[0].version)}, ${esc(CHANGELOG[0].date)}.</p><button class="btn acc" data-go="changelog">View Change Log</button></div></section>
  <section class="card"><h2>Demo Tools</h2><div class="row"><label class="sr" for="sw">View as</label><select class="field" id="sw">${S.emps.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>View as ${esc(full(x))}</option>`).join('')}</select><button class="btn dark" id="swBtn">Switch</button></div>
   <div class="row" style="margin-top:14px" id="resetRow"><button class="btn" id="reset" style="border:2px solid var(--ink);background:none;color:var(--ink)">Reset demo data</button></div></section>`;
  document.querySelectorAll('input[name=theme]').forEach(r=>r.onchange=()=>{setPref(r.value);toast(r.value==='auto'?'Theme now matches your device.':`${r.value[0].toUpperCase()+r.value.slice(1)} mode on.`)});
@@ -434,6 +495,13 @@ function settings(){
  $('swBtn').onclick=()=>{S.user=$('sw').value;save();go('dashboard');toast('Now viewing as '+me().first)};
  $('reset').onclick=()=>{$('resetRow').innerHTML=`<div class="confirm" style="border:2px solid var(--ink)"><span>Reset all crew, modules and progress?</span><button class="btn acc" id="rYes">Reset</button><button class="btn" id="rNo" style="border:2px solid #272635">Cancel</button></div>`;
   $('rYes').onclick=()=>{S=seed();S.user='e1';save();go('dashboard');toast('Demo data reset.')};$('rNo').onclick=settings};
+}
+
+/* ---------- change log page ---------- */
+function changelog(){
+ hero('Change Log');
+ $('main').innerHTML=`<section class="card"><h2>What's Changed</h2><div class="log">${CHANGELOG.map(d=>`<div class="logday"><div class="logdate">${esc(d.date)}<br><span>Version ${esc(d.version)}</span></div><div>${d.items.map(it=>`<div class="logitem"><h3>${esc(it.title)}<span class="logwhere">${esc(it.where)}</span></h3><ul>${it.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')}</div></div>`).join('')}</div></section>
+ <button class="link" data-go="account-settings" style="justify-self:start;font-size:16px">← Back to Settings</button>`;
 }
 
 /* ---------- manager ---------- */
