@@ -203,6 +203,21 @@ tr.mdet>td{background:#f4f8fc;padding:4px 12px 16px;border-bottom:2px solid #c9d
 .phase .none{color:#777;font-style:italic;background:none;border:0;padding:0}
 .phase .meter span{height:6px}
 @media(max-width:600px){.phases{grid-template-columns:1fr;position:sticky;left:12px;width:calc(100vw - 2*clamp(18px,6vw,44px) - 56px)}}
+.pri{margin:20px 0 18px}
+.prih{font-family:var(--body);font-variant:normal;letter-spacing:0;font-size:17px;font-weight:800;margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.prih small{font-size:13px;font-weight:600;opacity:.85}
+.pricards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pricard{position:relative;background:#fff;color:#272635;border-left:6px solid var(--accent);padding:12px 12px 12px 14px;display:grid;gap:3px;box-shadow:0 3px 5px rgba(0,0,0,.3)}
+.prirank{position:absolute;top:10px;right:12px;font-family:var(--head);font-weight:700;font-synthesis-weight:none;font-size:20px;color:#c9d0da}
+.priname{font-size:17px;padding-right:34px}
+.prineed{color:#c25a17;font-weight:800;font-size:15px}
+.prisub{font-size:13px;font-weight:600;color:#5d5c6e}
+.pribar{display:flex;height:8px;background:#e3e7ee;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.pribar .t{background:var(--accent)}.pribar .p{background:repeating-linear-gradient(135deg,#f7b58c 0 5px,#fbd4bd 5px 10px)}
+.prigo{justify-self:start;background:none;border:0;padding:4px 0;font:inherit;font-size:14px;font-weight:800;color:#00406f;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.prigo:hover{color:var(--accent)}
+.prinone{font-weight:800;margin:0}
+@media(max-width:640px){.pricards{grid-template-columns:1fr}}
 .stackw{position:relative;flex:1;display:flex;align-items:center}
 .gmark{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:#272635;border-radius:2px;box-shadow:0 0 0 1.5px #fff}
 .gmark.over{background:#c0392b}
@@ -303,6 +318,12 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/7/2026',version:'1.12',before:{img:'v1.12-before.jpg',caption:'Overall Training Report in version 1.11, without top priorities'},items:[
+  {title:'Top priorities in the Overall Training Report',where:'App',notes:[
+   'The top of the Overall Training Report now shows the 3 positions furthest from their goal, ranked by how many more trained people each needs. Ties go to the position that has met less of its goal.',
+   'Each card shows how many more people need training, how many are trained against the goal, and how many are in training, with a progress bar.',
+   'See who opens that position\'s list of who is trained, in training and not started, so you can assign training right away.',
+   'The list updates when a goal is changed. Positions with no goal, or whose goal is met, are left out. The PDF report starts with the same top 3.']}]},
  {date:'12/7/2026',version:'1.11',before:{img:'v1.11-before.jpg',caption:'Overall Training Report in version 1.10, with no goals'},items:[
   {title:'Training goals in the Overall Training Report',where:'App',notes:[
    'A new Goal column on the far right shows how many people management wants trained on each position. Managers can type a new number right in the report. It saves as soon as they leave the box, and clearing the box removes the goal.',
@@ -454,6 +475,9 @@ const grouped=ms=>CATS.map(c=>[c,ms.filter(m=>m.cat===c)]).filter(([,l])=>l.leng
 const modOpts=(ms,pre='')=>grouped(ms).map(([c,l])=>`<optgroup label="${c}">${l.map(m=>`<option value="${m.id}">${pre}${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
 const grpRow=(c,n)=>`<tr class="grp"><th colspan="${n}" scope="colgroup">${c}</th></tr>`;
 /* Required modules (a setting in Edit Module; Crew Handbook and Food Safety to start) are assigned to everyone not trained on them */
+/* Top priorities: positions with a goal that is not met, furthest from it first */
+const priorities=(n=3)=>S.modules.filter(m=>m.goal>0).map(m=>{const t=S.emps.filter(e=>e.trained.includes(m.id)).length,ip=S.emps.filter(e=>!e.trained.includes(m.id)&&(e.assigned.includes(m.id)||e.prog[m.id])).length;return{m,t,ip,g:m.goal,gap:m.goal-t}})
+ .filter(x=>x.gap>0).sort((a,b)=>b.gap-a.gap||a.t/a.g-b.t/b.g||a.m.name.localeCompare(b.m.name)).slice(0,n);
 const reqIds=()=>S.modules.filter(m=>m.required).map(m=>m.id);
 const ensureReq=()=>{let ch=false;const R=reqIds();S.emps.forEach(e=>R.forEach(id=>{if(!e.trained.includes(id)&&!e.assigned.includes(id)){e.assigned.push(id);ch=true}}));return ch};
 const save=()=>{ensureReq();try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}};
@@ -671,9 +695,10 @@ function manager(){
  <form class="panel" id="fAnn"><h2>Announcements</h2><input class="field" id="annT" placeholder="Message to the crew" required aria-label="Announcement"><button class="btn acc">Post</button>
   ${S.ann.length?`<div style="margin-top:20px">${S.ann.slice().reverse().map(a=>`<div class="certrow" data-annrow><span class="when"><b>${esc(a.text)}</b><br><small>Sent by ${esc(a.by)} ${esc(a.date)}</small>${(()=>{const ak=a.acks||{},yes=S.emps.filter(x=>ak[x.id]),no=S.emps.filter(x=>!ak[x.id]);return`<details class="ackd"><summary>Acknowledged by ${yes.length} of ${S.emps.length}</summary><div class="ackcols"><div><b>Not yet (${no.length})</b>${no.length?`<ul>${no.map(x=>`<li>${esc(full(x))}</li>`).join('')}</ul>`:'Everyone has acknowledged it.'}</div><div><b>Acknowledged (${yes.length})</b>${yes.length?`<ul>${yes.map(x=>`<li>${esc(full(x))} · ${esc(ak[x.id])}</li>`).join('')}</ul>`:'No one yet.'}</div></div></details>`})()}</span><button type="button" class="x" data-takedown="${a.id}">Take down</button></div>`).join('')}</div>`:'<p class="note">No announcements posted.</p>'}</form>`;
  const N=S.emps.length;
+ const priHTML=()=>{const P=priorities();return`<section class="pri" aria-labelledby="priH"><h3 id="priH" class="prih">Top priorities <small>The 3 positions furthest from their goal</small></h3>${P.length?`<ol class="pricards">${P.map((x,i)=>`<li class="pricard"><span class="prirank">#${i+1}</span><b class="priname">${esc(x.m.name)}</b><span class="prineed">Needs ${x.gap} more trained</span><span class="prisub">${x.t} trained of ${x.g} goal${x.ip?` · ${x.ip} in training`:''}</span><div class="pribar" role="img" aria-label="${x.t} of ${x.g} trained${x.ip?`, ${x.ip} in training`:''}"><i class="t" style="width:${Math.min(100,x.t/x.g*100)}%"></i><i class="p" style="width:${Math.min(100-Math.min(100,x.t/x.g*100),x.ip/x.g*100)}%"></i></div><button type="button" class="prigo" data-prigo="${x.m.id}">See who →</button></li>`).join('')}</ol>`:'<p class="prinone">✓ Every position with a goal has met it.</p>'}</section>`};
  const goalMark=(g,n)=>g==null||g===''?'':`<i class="gmark${g>n?' over':''}" style="left:${Math.min(100,g/n*100)}%" title="Goal: ${g} trained"></i>`;
  const rep=()=>{const all=$('rType').value==='all';$('rEmp').hidden=all;
-  if(all){$('report').innerHTML=`<div class="repwrap"><table class="rep goalrep"><colgroup><col style="width:21%"><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:31%"><col style="width:13%"></colgroup>
+  if(all){$('report').innerHTML=`<div id="pri">${priHTML()}</div><div class="repwrap"><table class="rep goalrep"><colgroup><col style="width:21%"><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:31%"><col style="width:13%"></colgroup>
    <thead><tr><th scope="col">Module</th><th scope="col" class="c">Trained</th><th scope="col" class="c">In training</th><th scope="col" class="c">Not started</th><th scope="col">Crew ready to work it</th><th scope="col" class="c">Goal</th></tr></thead><tbody>
    ${grouped(S.modules).map(([c,ms])=>grpRow(c,6)+ms.map(m=>{const T=S.emps.filter(e=>e.trained.includes(m.id)),IP=S.emps.filter(e=>!e.trained.includes(m.id)&&(e.assigned.includes(m.id)||e.prog[m.id])),NS=S.emps.filter(e=>!T.includes(e)&&!IP.includes(e)),t=T.length,ip=IP.length,ns=NS.length,open=OPENREP.has(m.id);
     const who=(l,f)=>l.length?`<ul>${l.map(e=>`<li><button type="button" class="ename" data-mgemp="${e.id}">${esc(full(e))}</button>${f(e)}</li>`).join('')}</ul>`:'<ul><li class="none">No one</li></ul>';
@@ -694,11 +719,13 @@ function manager(){
   const nm=mod(mid).name;toast(ids.length===1?`${nm} assigned to ${emp(ids[0]).first}. They're now in training.`:`${nm} assigned to ${ids.length} employees.`)};
  const setGoal=(inp,commit)=>{const m=mod(inp.dataset.goal),v=inp.value.trim(),g=v===''?null:Math.max(0,Math.min(999,Math.round(+v)));if(v!==''&&isNaN(+v))return;
   const row=inp.closest('tr'),w=row.querySelector('.stackw'),t=S.emps.filter(e=>e.trained.includes(m.id)).length;w.querySelector('.gmark')?.remove();w.insertAdjacentHTML('beforeend',goalMark(g,N));row.querySelector('.cov small').classList.toggle('met',g!=null&&t>=g);
-  if(commit){m.goal=g;if(g!==null)inp.value=g;save();toast(g==null?`Goal cleared for ${m.name}.`:`Goal for ${m.name}: ${g} trained.`)}};
+  if(commit){m.goal=g;if(g!==null)inp.value=g;save();$('pri').innerHTML=priHTML();toast(g==null?`Goal cleared for ${m.name}.`:`Goal for ${m.name}: ${g} trained.`)}};
  $('report').addEventListener('input',ev=>{if(ev.target.matches('.goalin'))setGoal(ev.target,false)});
  $('report').addEventListener('change',ev=>{if(ev.target.matches('.goalin'))setGoal(ev.target,true)});
  $('report').addEventListener('keydown',ev=>{if(ev.target.matches('.goalin')&&ev.key==='Enter'){ev.preventDefault();ev.target.blur()}});
- $('report').onclick=ev=>{if(ev.target.closest('.goalin'))return;const qa=ev.target.closest('[data-qassign]');if(qa){const[eid,mid]=qa.dataset.qassign.split('|');quick([eid],mid,`#det-${mid} .ename[data-mgemp="${eid}"]`);return}
+ $('report').onclick=ev=>{if(ev.target.closest('.goalin'))return;
+  const pg=ev.target.closest('[data-prigo]');if(pg){const id=pg.dataset.prigo,r=document.querySelector(`tr.mrow[data-mod="${id}"]`),d=$('det-'+id),b=r.querySelector('.mtog');
+   d.hidden=false;r.classList.add('open');b.setAttribute('aria-expanded','true');OPENREP.add(id);r.scrollIntoView({behavior:'smooth',block:'start'});b.focus({preventScroll:true});return}const qa=ev.target.closest('[data-qassign]');if(qa){const[eid,mid]=qa.dataset.qassign.split('|');quick([eid],mid,`#det-${mid} .ename[data-mgemp="${eid}"]`);return}
   const qall=ev.target.closest('[data-qassignall]');if(qall){const mid=qall.dataset.qassignall;quick(S.emps.filter(e=>!e.trained.includes(mid)&&!e.assigned.includes(mid)&&!e.prog[mid]).map(e=>e.id),mid,null);return}
   const n=ev.target.closest('[data-mgemp]');if(n){S.empSel=n.dataset.mgemp;save();go('employee');return}
   const r=ev.target.closest('tr.mrow');if(!r)return;const id=r.dataset.mod,d=$('det-'+id),b=r.querySelector('.mtog'),o=d.hidden;
@@ -765,6 +792,12 @@ function reportPDF(kind,eid){
  if(kind==='all'){
   pdfHeader(d,'Overall Training Report',`Created ${when} by ${full(u)}  •  ${N} employees  •  ${S.modules.length} positions`);
   const C=[d.M,d.M+140,d.M+198,d.M+262,d.M+330],R=d.W-d.M,GX=R-50;
+  {const P=priorities();d.text(d.M,d.y,'Top priorities',{f:'B',sz:13,color:'#005696'}).text(d.M+d.width('Top priorities','B',13)+8,d.y+3,'The 3 positions furthest from their goal',{sz:8.5,color:'#5d5c6e'});d.y+=20;
+   if(!P.length){d.text(d.M,d.y,'Every position with a goal has met it.',{f:'B',sz:10});d.y+=24}
+   else{const bw=(R-d.M-24)/3;P.forEach((x,i)=>{const bx=d.M+i*(bw+12),y=d.y;d.rect(bx,y,bw,62,'#f6f8fb').rect(bx,y,4,62,'#F0803C');
+     d.text(bx+12,y+8,x.m.name,{f:'B',sz:11,max:bw-40}).text(bx+bw-8,y+7,'#'+(i+1),{f:'B',sz:13,color:'#b8c0ca',align:'right'});
+     d.text(bx+12,y+24,`Needs ${x.gap} more trained`,{f:'B',sz:9.5,color:'#c25a17'}).text(bx+12,y+37,`${x.t} trained of ${x.g} goal${x.ip?`  •  ${x.ip} in training`:''}`,{sz:8,color:'#5d5c6e',max:bw-20});
+     const w=bw-24,tw=w*Math.min(1,x.t/x.g);d.rect(bx+12,y+50,w,5,'#e3e7ee');if(tw)d.rect(bx+12,y+50,tw,5,'#F0803C');if(x.ip)d.rect(bx+12+tw,y+50,Math.min(w-tw,w*x.ip/x.g),5,'#f7b58c')});d.y+=78}}
   const head=()=>{d.rect(d.M,d.y,R-d.M,22,'#272635');['Position','Trained','In training','Not started','Crew ready to work it'].forEach((h,i)=>d.text(i&&i<4?C[i]+29:C[i]+8,d.y+7,h,{f:'B',sz:9,color:'#ffffff',align:i&&i<4?'center':'left'}));d.text(GX+25,d.y+7,'Goal',{f:'B',sz:9,color:'#ffffff',align:'center'});d.y+=22};
   head();let z=0;
   grouped(S.modules).forEach(([c,ms])=>{d.need(20+22,head);d.rect(d.M,d.y,R-d.M,18,'#dbe6f1').text(d.M+8,d.y+5,c.toUpperCase(),{f:'B',sz:8,color:'#00406f'});d.y+=18;

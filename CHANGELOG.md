@@ -3,6 +3,17 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.12 — 12/7/2026
+
+<img src="img/changelog/v1.12-before.jpg" width="240" alt="Before: Overall Training Report in version 1.11"><br>
+*Before: Overall Training Report in version 1.11, without top priorities*
+
+### Top priorities in the Overall Training Report (App)
+- The top of the Overall Training Report now shows the 3 positions furthest from their goal, ranked by how many more trained people each needs. Ties go to the position that has met less of its goal.
+- Each card shows how many more people need training, how many are trained against the goal, and how many are in training, with a progress bar.
+- See who opens that position's list of who is trained, in training and not started, so you can assign training right away.
+- The list updates when a goal is changed. Positions with no goal, or whose goal is met, are left out. The PDF report starts with the same top 3.
+
 ## Version 1.11 — 12/7/2026
 
 <img src="img/changelog/v1.11-before.jpg" width="240" alt="Before: Overall Training Report in version 1.10"><br>
