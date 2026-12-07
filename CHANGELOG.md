@@ -3,6 +3,15 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.13 — 12/7/2026
+
+<img src="img/changelog/v1.13-before.jpg" width="240" alt="Before: dashboard announcements in version 1.12"><br>
+*Before: Dashboard announcements in version 1.12, showing the acknowledged count to managers*
+
+### Acknowledgment counts only on the Manager page (App)
+- The dashboard no longer shows how many people have acknowledged an announcement, even to managers. Everyone just sees the announcement and their own Acknowledge button or acknowledged date.
+- The counts, and the lists of who has and has not acknowledged each announcement, are still on the Manager page under Announcements.
+
 ## Version 1.12 — 12/7/2026
 
 <img src="img/changelog/v1.12-before.jpg" width="240" alt="Before: Overall Training Report in version 1.11"><br>

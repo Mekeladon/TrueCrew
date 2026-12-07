@@ -143,7 +143,6 @@ textarea.field{min-height:150px;resize:vertical;line-height:1.5}
 .annact{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .ackbtn{min-height:38px;padding:4px 16px}
 .acked{font-size:14px;font-weight:800;color:#2e7d4f}html[data-mode=dark] .acked{color:#7fd19c}
-.ackcount{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
 details.ackd{margin-top:6px;font-size:14px}details.ackd summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}details.ackd summary::-webkit-details-marker{display:none}details.ackd summary::before{content:'';width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;border-right:0;margin-right:8px;transition:transform .2s}details.ackd[open] summary::before{transform:rotate(90deg)}details.ackd summary::after{content:' · show who';font-weight:600;opacity:.75;margin-left:4px}details.ackd[open] summary::after{content:' · hide'}
 .ackd .ackcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;padding:6px 0 4px}
 .ackd b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
@@ -318,6 +317,10 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/7/2026',version:'1.13',before:{img:'v1.13-before.jpg',caption:'Dashboard announcements in version 1.12, showing the acknowledged count to managers'},items:[
+  {title:'Acknowledgment counts only on the Manager page',where:'App',notes:[
+   'The dashboard no longer shows how many people have acknowledged an announcement, even to managers. Everyone just sees the announcement and their own Acknowledge button or acknowledged date.',
+   'The counts, and the lists of who has and has not acknowledged each announcement, are still on the Manager page under Announcements.']}]},
  {date:'12/7/2026',version:'1.12',before:{img:'v1.12-before.jpg',caption:'Overall Training Report in version 1.11, without top priorities'},items:[
   {title:'Top priorities in the Overall Training Report',where:'App',notes:[
    'The top of the Overall Training Report now shows the 3 positions furthest from their goal, ranked by how many more trained people each needs. Ties go to the position that has met less of its goal.',
@@ -560,7 +563,7 @@ const current=e=>e.assigned.find(id=>!e.trained.includes(id)&&mod(id))||Object.k
 function dashboard(){
  const e=me();hero('Hello, '+e.first);const cur=current(e);
  $('main').innerHTML=`<section class="card"><h2>Continue Training</h2>${cur?`<div class="tiles">${lessonTiles(e,cur)}<div class="pct"><b>${pctOf(e,cur)}%</b><span>${esc(mod(cur).name)}</span></div></div>`:'<p>You are all caught up. Request a new station on the Training page.</p>'}</section>
- <section class="card"><h2>Announcements${S.ann.filter(a=>!(a.acks||{})[e.id]).length?`<span class="newb">${S.ann.filter(a=>!(a.acks||{})[e.id]).length} new</span>`:''}</h2>${S.ann.slice().reverse().map(a=>{const k=(a.acks||{})[e.id],n=S.emps.filter(x=>(a.acks||{})[x.id]).length;return`<div class="ann${k?'':' unread'}" data-annrow><p>${esc(a.text)}</p><div class="annfoot"><em>Sent by ${esc(a.by)} ${esc(a.date)}</em><span class="annact">${k?`<span class="acked">✓ Acknowledged ${esc(k)}</span>`:`<button class="btn acc ackbtn" data-ack="${a.id}">Acknowledge</button>`}${e.mgr?`<button class="link" data-takedown="${a.id}" style="padding:6px 0">Take down</button>`:''}</span></div>${e.mgr?`<p class="ackcount">Acknowledged by ${n} of ${S.emps.length}. See who on the Manager page.</p>`:''}</div>`}).join('')||'<p>No announcements.</p>'}</section>
+ <section class="card"><h2>Announcements${S.ann.filter(a=>!(a.acks||{})[e.id]).length?`<span class="newb">${S.ann.filter(a=>!(a.acks||{})[e.id]).length} new</span>`:''}</h2>${S.ann.slice().reverse().map(a=>{const k=(a.acks||{})[e.id];return`<div class="ann${k?'':' unread'}" data-annrow><p>${esc(a.text)}</p><div class="annfoot"><em>Sent by ${esc(a.by)} ${esc(a.date)}</em><span class="annact">${k?`<span class="acked">✓ Acknowledged ${esc(k)}</span>`:`<button class="btn acc ackbtn" data-ack="${a.id}">Acknowledge</button>`}${e.mgr?`<button class="link" data-takedown="${a.id}" style="padding:6px 0">Take down</button>`:''}</span></div></div>`}).join('')||'<p>No announcements.</p>'}</section>
  <section class="card"><h2>You're Trained On</h2>${e.trained.some(id=>mod(id))?grouped(e.trained.map(mod).filter(Boolean)).map(([c,l])=>`<h3 class="sub">${c}</h3><div class="chips">${l.map(m=>`<button class="chip chipbtn" data-cert="${m.id}" title="View ${esc(m.name)} certificate">${esc(m.name)}</button>`).join('')}</div>`).join(''):'<p>Nothing yet. Finish a module to earn your first role.</p>'}</section>`;
 }
 function training(){
