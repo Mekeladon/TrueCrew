@@ -116,6 +116,7 @@ main{max-width:700px;margin:0 auto;padding:0 16px 70px;display:grid;gap:30px}
 .thumb.locked>img{filter:blur(5px);transform:scale(1.1)}
 .lock{position:absolute;inset:0;display:grid;place-items:center}.lock svg{filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 .badge{position:absolute;background:var(--accent);color:#fff;font-weight:800;font-size:14px;line-height:1.25;padding:5px 12px;box-shadow:0 3px 5px rgba(0,0,0,.4)}
+.rbadge{position:absolute;top:0;left:0;background:#272635;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px}
 .reqd{position:absolute;inset:0;background:rgba(240,128,60,.82);display:grid;place-items:center;color:#fff;font-weight:800}
 .cap{display:block;background:var(--capbg);color:var(--capink);font-weight:800;font-size:14px;margin-top:10px;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty .thumb{background:rgba(128,140,160,.25);color:var(--muted);font-weight:700}
@@ -219,6 +220,7 @@ tr.mdet>td{background:#f4f8fc;padding:4px 12px 16px;border-bottom:2px solid #c9d
 .certrow:first-of-type{border-top:0}
 .certrow .chip{min-width:130px}.certrow .when{flex:1;font-size:14px}
 .confirm{background:#fff;color:#111;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
+.reqtag{font-size:13px;font-weight:800;padding:4px 10px;border:2px solid rgba(255,255,255,.5)}
 .check{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}.check input{width:20px;height:20px}
 
 /* change log */
@@ -290,6 +292,15 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/7/2026',version:'1.10',before:{img:'v1.10-before.jpg',caption:'Andrew\'s Training page in version 1.9, with only Cashier assigned'},items:[
+  {title:'Crew Handbook and Food Safety required for everyone',where:'App',notes:[
+   'Everyone who is not yet trained on the Crew Handbook or Food Safety now has them assigned automatically, including every current employee.',
+   'New employees get both as soon as they are added or sign up. For new sign-ups, the Crew Handbook comes first.',
+   'Their tiles on the Training page show a Required badge. On the employee page they show Required for everyone instead of an Unassign button.',
+   'If a manager removes one of these certifications, the module is assigned again automatically.']},
+  {title:'TrueCrew logo on PDF reports',where:'App',notes:[
+   'The PDF reports now show the TrueCrew logo in the header instead of the word TrueCrew, and a small logo in the footer of every page.',
+   'The logo is drawn from the logo file itself, so it stays sharp at any zoom.']}]},
  {date:'12/7/2026',version:'1.9',before:{img:'v1.9-before.jpg',caption:'Dashboard announcements in version 1.8, with no way to acknowledge them'},items:[
   {title:'Acknowledge announcements',where:'App',notes:[
    'Each announcement on the dashboard now has an Acknowledge button. New ones are marked with an orange edge and a count of how many are new.',
@@ -419,7 +430,10 @@ S.ann.forEach((a,i)=>{if(!a.id)a.id='a'+i+'-'+Date.now()});
 const grouped=ms=>CATS.map(c=>[c,ms.filter(m=>m.cat===c)]).filter(([,l])=>l.length);
 const modOpts=(ms,pre='')=>grouped(ms).map(([c,l])=>`<optgroup label="${c}">${l.map(m=>`<option value="${m.id}">${pre}${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
 const grpRow=(c,n)=>`<tr class="grp"><th colspan="${n}" scope="colgroup">${c}</th></tr>`;
-const save=()=>{try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}};
+/* Crew Handbook and Food Safety are required: everyone who is not trained on them has them assigned */
+const REQUIRED=['handbook','safety'];
+const ensureReq=()=>{let ch=false;S.emps.forEach(e=>REQUIRED.forEach(id=>{if(S.modules.some(m=>m.id===id)&&!e.trained.includes(id)&&!e.assigned.includes(id)){e.assigned.push(id);ch=true}}));return ch};
+const save=()=>{ensureReq();try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}};
 const me=()=>S.emps.find(e=>e.id===S.user);
 const mod=id=>S.modules.find(m=>m.id===id);
 const emp=id=>S.emps.find(e=>e.id===id);
@@ -485,7 +499,7 @@ function login(){
  $('forgot').onclick=()=>{$('inMsg').textContent='A reset link would be emailed to the address on file for this username.'};
  $('regBiz').onclick=()=>{$('upMsg').textContent='Business registration: the owner sets up the franchise and gets a business code to share with crew.'};
  $('fUp').onsubmit=e=>{e.preventDefault();if($('b2').value.trim().toUpperCase()!=='CULV-1024'){$('upMsg').textContent='That business code was not found. Try CULV-1024.';return}
-  const u=$('u2').value.trim(),id='e'+Date.now();S.emps.push({id,first:u.charAt(0).toUpperCase()+u.slice(1),last:'',email:'',title:'Crew Member',mgr:false,trained:[],certs:{},assigned:['cashier'],requested:[],prog:{}});S.user=id;save();go('dashboard');toast('Account created. Your first module is Cashier.')};
+  const u=$('u2').value.trim(),id='e'+Date.now();S.emps.push({id,first:u.charAt(0).toUpperCase()+u.slice(1),last:'',email:'',title:'Crew Member',mgr:false,trained:[],certs:{},assigned:[...REQUIRED,'cashier'],requested:[],prog:{}});S.user=id;save();go('dashboard');toast('Account created. Start with the Crew Handbook, then Food Safety and Cashier.')};
 }
 
 /* ---------- crew pages ---------- */
@@ -507,7 +521,7 @@ function training(){
  const asg=e.assigned.filter(id=>!e.trained.includes(id)&&mod(id));
  const avail=S.modules.filter(m=>!e.trained.includes(m.id)&&!asg.includes(m.id));
  $('main').innerHTML=`<section class="card"><h2>Assigned Training</h2><div class="tiles">${asg.map(id=>{const m=mod(id),p=e.prog[id]||{step:0,part:0},s=m.steps[p.step];
-   return tile({cap:`${m.name}: ${s.t}`,img:s.img||m.img,attrs:`data-learn="${id}" title="${esc(m.name+' — '+s.t)}"`,over:`<span class="badge">${p.part+1}/${parts(s)}<br>Continue</span>`})}).join('')||tile({cap:'None',cls:'empty',attrs:'disabled',over:'Nothing assigned'})}</div></section>
+   return tile({cap:`${m.name}: ${s.t}`,img:s.img||m.img,attrs:`data-learn="${id}" title="${esc(m.name+' — '+s.t)}"`,over:`<span class="badge">${p.part+1}/${parts(s)}<br>Continue</span>${REQUIRED.includes(id)?'<span class="rbadge">Required</span>':''}`})}).join('')||tile({cap:'None',cls:'empty',attrs:'disabled',over:'Nothing assigned'})}</div></section>
  <section class="card"><h2>Request Training</h2>${avail.length?grouped(avail).map(([c,l])=>`<h3 class="sub">${c}</h3><div class="tiles">${l.map(m=>tile({cap:m.name,img:m.img,attrs:`data-req="${m.id}" aria-pressed="${e.requested.includes(m.id)}"`,over:e.requested.includes(m.id)?'<span class="reqd">Requested</span>':''})).join('')}</div>`).join(''):'<p>You have every module covered.</p>'}<p class="note">Tap a station to ask your manager for it. Tap again to cancel.</p></section>
  <section class="card"><h2>Training Review</h2>${e.trained.some(id=>mod(id))?grouped(e.trained.map(mod).filter(Boolean)).map(([c,l])=>`<h3 class="sub">${c}</h3><div class="tiles">${l.map(m=>tile({cap:m.name,img:m.img,attrs:`data-learn="${m.id}"`})).join('')}</div>`).join(''):'<p>Modules you finish show up here to rewatch.</p>'}</section>`;
 }
@@ -668,7 +682,7 @@ function manager(){
   if(e.trained.includes(m)){toast(`${e.first} is already trained on ${mod(m).name}.`);return}
   if(!e.assigned.includes(m))e.assigned.push(m);e.requested=e.requested.filter(x=>x!==m);save();manager();toast(`${mod(m).name} assigned to ${e.first}.`)};
  document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>{const[eid,m]=b.dataset.approve.split('|'),e=emp(eid);e.requested=e.requested.filter(x=>x!==m);if(!e.assigned.includes(m))e.assigned.push(m);save();manager();toast(`Approved: ${mod(m).name} for ${e.first}.`)});
- $('fAdd').onsubmit=ev=>{ev.preventDefault();const f=$('nF').value.trim();S.emps.push({id:'e'+Date.now(),first:f,last:$('nL').value.trim(),email:$('nE').value.trim(),title:'Crew Member',mgr:false,trained:[],certs:{},assigned:[$('nM').value],requested:[],prog:{}});save();manager();toast(`Invite created for ${f}.`)};
+ $('fAdd').onsubmit=ev=>{ev.preventDefault();const f=$('nF').value.trim();S.emps.push({id:'e'+Date.now(),first:f,last:$('nL').value.trim(),email:$('nE').value.trim(),title:'Crew Member',mgr:false,trained:[],certs:{},assigned:[...new Set([...REQUIRED,$('nM').value])],requested:[],prog:{}});save();manager();toast(`Invite created for ${f}. Crew Handbook and Food Safety are assigned too.`)};
  $('fAnn').onsubmit=ev=>{ev.preventDefault();S.ann.push({id:'a'+Date.now(),text:$('annT').value.trim(),by:me().first,byId:me().id,date:today(),acks:{[me().id]:today()}});save();manager();toast('Announcement posted. Crew will be asked to acknowledge it.')};
 }
 
@@ -679,6 +693,7 @@ function manager(){
 const PDF=(()=>{
  const WD={"Helvetica": [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584], "Helvetica-Bold": [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584]},EX={"—": 151, "–": 150, "•": 149, "’": 146, "‘": 145, "“": 147, "”": 148, "°": 176, "é": 233, "…": 133},EW={"Helvetica": {"—": 1000, "–": 556, "•": 350, "’": 222, "‘": 222, "“": 333, "”": 333, "°": 400, "é": 556, "…": 1000}, "Helvetica-Bold": {"—": 1000, "–": 556, "•": 350, "’": 278, "‘": 278, "“": 500, "”": 500, "°": 400, "é": 556, "…": 1000}};
  const F={R:'Helvetica',B:'Helvetica-Bold'};
+ const LOGO="1.000 1.000 0.980 rg 19.00 22.00 m 19.00 15.37 24.37 10.00 31.00 10.00 c 432.00 10.00 l 438.63 10.00 444.00 15.37 444.00 22.00 c 444.00 138.00 l 444.00 144.63 438.63 150.00 432.00 150.00 c 31.00 150.00 l 24.37 150.00 19.00 144.63 19.00 138.00 c 19.00 22.00 l h f 1.000 1.000 0.980 rg 4.00 22.00 m 4.00 9.85 13.85 0.00 26.00 0.00 c 437.00 0.00 l 449.15 0.00 459.00 9.85 459.00 22.00 c 429.00 22.00 l 429.00 20.90 429.00 20.00 429.00 20.00 c 34.00 20.00 l 34.00 20.00 34.00 20.90 34.00 22.00 c 4.00 22.00 l h 459.00 138.00 m 459.00 150.15 449.15 160.00 437.00 160.00 c 26.00 160.00 l 13.85 160.00 4.00 150.15 4.00 138.00 c 34.00 138.00 l 34.00 139.10 34.00 140.00 34.00 140.00 c 429.00 140.00 l 429.00 140.00 429.00 139.10 429.00 138.00 c 459.00 138.00 l h 26.00 160.00 m 13.85 160.00 4.00 150.15 4.00 138.00 c 4.00 22.00 l 4.00 9.85 13.85 0.00 26.00 0.00 c 34.00 20.00 l 34.00 20.00 34.00 20.90 34.00 22.00 c 34.00 138.00 l 34.00 139.10 34.00 140.00 34.00 140.00 c 26.00 160.00 l h 437.00 0.00 m 449.15 0.00 459.00 9.85 459.00 22.00 c 459.00 138.00 l 459.00 150.15 449.15 160.00 437.00 160.00 c 429.00 140.00 l 429.00 140.00 429.00 139.10 429.00 138.00 c 429.00 22.00 l 429.00 20.90 429.00 20.00 429.00 20.00 c 437.00 0.00 l h f 0.941 0.502 0.235 rg 392.98 75.91 m 396.02 76.77 405.50 82.24 408.67 84.01 c 417.68 89.11 426.73 94.14 435.82 99.11 c 431.90 101.58 426.20 103.98 422.02 106.20 c 409.72 112.72 394.41 118.91 382.61 125.97 c 386.28 119.51 388.95 112.07 392.42 105.29 c 372.45 105.54 352.21 105.57 332.22 106.59 c 287.75 109.25 243.40 113.71 199.29 119.96 c 182.20 122.30 165.15 124.98 148.16 127.98 c 140.10 129.42 125.96 132.53 118.48 133.25 c 114.66 134.64 106.06 136.20 101.77 137.09 c 92.94 138.88 84.13 140.77 75.35 142.75 c 74.00 143.05 65.52 145.31 65.27 145.27 c 65.32 144.51 l 71.17 139.69 94.28 131.74 102.43 129.02 c 171.00 106.15 244.06 96.79 315.94 93.62 c 342.80 92.43 369.70 91.81 396.60 92.90 c 395.19 87.23 394.53 81.81 392.98 75.91 c h f 0.000 0.337 0.588 rg 417.12 34.60 m 421.27 34.88 429.33 34.52 433.78 34.44 c 432.14 39.35 418.76 78.50 416.75 80.37 c 413.51 80.17 402.33 73.63 398.72 71.66 c 397.01 67.34 394.80 60.05 393.86 55.57 c 390.58 63.90 388.12 73.78 384.51 81.96 c 380.58 82.36 373.38 82.35 369.12 82.49 c 367.67 76.14 364.60 69.17 362.97 62.46 c 360.80 56.09 356.88 40.92 354.09 35.80 c 360.00 35.37 365.24 35.22 371.18 35.12 c 372.40 41.52 377.07 56.55 379.01 63.43 c 380.31 56.66 385.24 41.34 387.82 34.97 c 391.27 34.87 396.40 34.46 399.58 35.51 c 402.54 37.96 407.32 57.69 408.45 62.49 c 411.66 53.22 414.05 43.87 417.12 34.60 c h f 0.000 0.337 0.588 rg 245.69 14.24 m 258.96 13.79 266.75 16.53 275.56 26.71 c 271.66 29.55 267.61 33.57 264.10 36.96 c 259.75 32.90 258.52 31.57 252.57 30.08 c 227.70 23.88 222.65 68.30 245.58 71.79 c 252.95 72.91 257.98 69.17 263.43 64.93 c 264.70 65.69 265.89 66.68 267.07 67.59 c 269.68 69.96 272.25 72.42 275.20 74.36 c 264.13 85.12 255.03 89.59 239.17 86.42 c 202.01 79.01 207.85 15.55 245.69 14.24 c h f 0.000 0.337 0.588 rg 44.30 16.13 m 81.61 15.91 l 81.42 21.03 81.51 26.44 81.52 31.59 c 76.46 31.67 67.09 32.05 62.38 31.38 c 61.55 48.88 62.15 71.55 62.12 89.53 c 60.82 90.62 46.99 90.18 44.18 90.22 c 44.32 88.35 44.37 86.48 44.40 84.60 c 44.71 66.92 44.37 49.23 44.62 31.55 c 38.28 31.88 31.53 31.33 25.16 32.03 c 25.43 27.00 25.38 21.35 25.58 16.19 c 30.55 16.52 39.07 16.18 44.30 16.13 c h f 0.000 0.337 0.588 rg 186.65 36.13 m 200.08 35.37 210.25 41.05 212.38 55.57 c 212.67 57.54 213.23 64.31 212.47 65.66 c 209.75 66.41 207.16 65.87 204.61 66.07 c 198.64 66.56 186.14 65.67 180.80 66.67 c 180.37 67.36 180.28 67.14 180.46 67.91 c 182.21 76.09 190.07 76.15 196.26 73.00 c 201.95 70.10 203.15 72.03 207.79 75.48 c 209.41 76.44 209.80 76.75 209.56 78.49 c 208.58 79.83 207.36 81.32 206.00 82.28 c 190.16 93.46 167.18 87.25 164.10 66.31 c 163.05 58.94 164.90 51.46 169.24 45.45 c 173.93 39.09 179.38 37.23 186.65 36.13 c h 179.12 56.48 m 190.38 56.09 l 192.93 56.01 195.60 55.88 198.14 55.95 c 195.72 48.18 194.34 48.51 186.53 48.63 c 181.77 49.97 181.13 52.28 179.12 56.48 c h f 0.000 0.337 0.588 rg 330.50 34.81 m 331.03 34.75 331.56 34.72 332.09 34.70 c 342.04 34.29 350.64 36.81 355.24 46.53 c 358.07 52.53 357.74 57.94 358.00 64.34 c 348.64 63.52 331.16 65.47 324.07 64.29 c 329.06 74.49 337.03 75.82 345.54 68.29 c 347.80 69.76 350.05 71.24 352.29 72.75 c 354.01 73.87 353.87 73.45 354.74 75.09 c 354.69 75.53 354.53 76.56 354.23 76.89 c 345.86 85.93 330.14 87.89 319.55 81.21 c 314.46 78.05 310.88 72.93 309.61 67.04 c 307.20 56.02 311.26 43.48 321.32 37.77 c 324.37 36.04 327.13 35.56 330.50 34.81 c h 324.00 54.60 m 336.96 54.57 l 338.77 54.62 340.87 54.92 342.27 53.85 c 342.68 53.08 343.16 52.56 342.76 51.76 c 340.49 47.24 335.95 47.04 332.16 46.77 c 327.29 48.12 326.81 49.62 324.29 54.08 c 324.00 54.60 l h f 0.000 0.337 0.588 rg 113.85 37.67 m 118.96 37.85 124.34 37.83 129.47 37.89 c 129.43 45.23 127.89 67.75 131.69 72.90 c 132.60 74.13 133.86 75.07 135.41 75.26 c 138.31 75.62 140.50 74.17 142.71 72.49 c 146.75 63.52 145.22 48.51 145.31 37.88 c 150.56 37.77 155.80 37.78 161.05 37.90 c 160.78 43.96 160.99 51.39 161.01 57.55 c 160.90 67.50 160.88 77.45 160.95 87.40 c 157.82 87.34 148.26 88.22 146.24 87.74 c 144.85 85.92 145.82 85.74 144.83 83.26 c 144.19 83.24 l 143.97 83.48 143.75 83.72 143.52 83.96 c 135.02 92.81 116.41 88.81 114.59 76.21 c 112.87 64.29 113.70 49.85 113.85 37.67 c h f 0.000 0.337 0.588 rg 103.02 37.99 m 105.26 37.79 108.15 37.84 110.45 37.81 c 110.30 52.46 l 106.27 52.04 103.36 52.39 99.39 52.90 c 89.83 60.12 92.86 77.97 92.55 89.44 c 88.61 89.69 84.72 89.62 80.77 89.59 c 79.49 89.71 79.02 89.82 77.81 89.32 c 76.98 87.41 77.44 44.32 77.41 38.83 c 81.29 38.79 88.80 38.52 92.37 39.01 c 93.00 40.71 92.53 43.64 92.36 45.56 c 96.25 40.73 97.18 39.80 103.02 37.99 c h f 0.000 0.337 0.588 rg 301.16 36.15 m 313.05 34.91 309.62 39.16 309.69 49.68 c 287.81 45.17 292.04 69.89 292.13 84.26 c 287.84 84.22 282.89 84.50 278.55 84.63 c 277.29 84.47 l 276.21 83.01 276.78 41.86 277.08 36.66 c 282.09 36.76 287.25 36.68 292.27 36.66 c 291.46 42.81 l 295.25 39.30 296.39 38.14 301.16 36.15 c h f"; /* the logo's shapes as PDF drawing commands */
  const cw=(ch,f)=>{const c=ch.charCodeAt(0);if(c>=32&&c<127)return WD[F[f]][c-32];if(EW[F[f]][ch]!=null)return EW[F[f]][ch];return WD[F[f]][31]};
  const width=(s,f,sz)=>[...String(s)].reduce((a,ch)=>a+cw(ch,f),0)*sz/1000;
  const enc=s=>[...String(s)].map(ch=>{const c=ch.charCodeAt(0);if(c>=32&&c<127)return ch==='('||ch===')'||ch==='\\'?'\\'+ch:ch;if(EX[ch]!=null)return '\\'+EX[ch].toString(8).padStart(3,'0');return '?'}).join('');
@@ -688,6 +703,7 @@ const PDF=(()=>{
   const W=612,Hh=792,pages=[];let ops=null;
   const d={W,H:Hh,M:42,y:0,
    page(){ops=[];pages.push(ops);d.y=d.M;return d},
+   logo(x,y,h){const s=h/160;ops.push(`q ${s.toFixed(4)} 0 0 ${(-s).toFixed(4)} ${(x-4*s).toFixed(2)} ${(Hh-y).toFixed(2)} cm ${LOGO} Q`);return d},
    rect(x,y,w,h,fill,stroke){ops.push(`q ${fill?rgb(fill)+' rg ':''}${stroke?rgb(stroke)+' RG 0.75 w ':''}${x.toFixed(2)} ${(Hh-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill&&stroke?'B':fill?'f':'S'} Q`);return d},
    line(x1,y1,x2,y2,color='#d5d9e0',w=0.75){ops.push(`q ${rgb(color)} RG ${w} w ${x1} ${Hh-y1} m ${x2} ${Hh-y2} l S Q`);return d},
    text(x,y,s,{f='R',sz=10,color='#272635',align='left',max=0}={}){if(max)s=fit(s,f,sz,max);const tw=width(s,f,sz);const tx=align==='right'?x-tw:align==='center'?x-tw/2:x;
@@ -698,7 +714,7 @@ const PDF=(()=>{
    bytes(){const objs=[];const add=s=>{objs.push(s);return objs.length};
     const cat=add(''),pg=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
     const kids=[];pages.forEach((o,i)=>{const total=pages.length;
-     const foot=[`BT /F1 8 Tf ${rgb('#5d5c6e')} rg ${d.M} 24 Td (${enc('TrueCrew')}) Tj ET`,`BT /F1 8 Tf ${rgb('#5d5c6e')} rg ${(W-d.M-width(`Page ${i+1} of ${total}`,'R',8)).toFixed(2)} 24 Td (${enc(`Page ${i+1} of ${total}`)}) Tj ET`];
+     const fs=14/160;const foot=[`q ${fs.toFixed(4)} 0 0 ${(-fs).toFixed(4)} ${(d.M-4*fs).toFixed(2)} ${(18+14).toFixed(2)} cm ${LOGO} Q`,`BT /F1 8 Tf ${rgb('#5d5c6e')} rg ${(W-d.M-width(`Page ${i+1} of ${total}`,'R',8)).toFixed(2)} 24 Td (${enc(`Page ${i+1} of ${total}`)}) Tj ET`];
      const body=o.concat(foot).join('\n');const c=add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
      kids.push(add(`<< /Type /Page /Parent ${pg} 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`))});
     objs[cat-1]=`<< /Type /Catalog /Pages ${pg} 0 R >>`;objs[pg-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
@@ -711,7 +727,7 @@ const PDF=(()=>{
 const STATC={tr:['#2e7d4f','#fff'],ip:['#dbe8f4','#00406f'],as:['#F0803C','#fff'],rq:['#fde3d3','#8a3d10'],no:['#ececf0','#555555']};
 function pdfHeader(d,title,sub){
  d.rect(0,0,d.W,74,'#005696').rect(0,74,d.W,4,'#272635');
- d.text(d.M,22,'TrueCrew',{f:'B',sz:22,color:'#FFFFFA'}).text(d.W-d.M,20,title,{f:'B',sz:14,color:'#FFFFFA',align:'right'}).text(d.W-d.M,40,sub,{sz:9,color:'#dbe6f1',align:'right'});
+ d.logo(d.M,13,48).text(d.W-d.M,20,title,{f:'B',sz:14,color:'#FFFFFA',align:'right'}).text(d.W-d.M,40,sub,{sz:9,color:'#dbe6f1',align:'right'});
  d.y=100}
 function reportPDF(kind,eid){
  const d=PDF.doc(),u=me(),when=today(),N=S.emps.length;
@@ -773,8 +789,8 @@ function employee(){
   <label class="check"><input type="checkbox" id="eM" ${e.mgr?'checked':''}> Manager access (can assign modules and manage crew)</label>
   <button class="btn acc" style="margin-top:10px">Save</button></form>
  <section class="panel"><h2>Certifications</h2><div id="certs">${e.trained.filter(id=>mod(id)).map(id=>`<div class="certrow" data-row="${id}"><span class="chip">${esc(mod(id).name)}</span><span class="when">Certified ${esc(e.certs[id]||'—')}</span><button class="x" data-uncert="${id}">Remove</button></div>`).join('')||'<p>No certifications yet.</p>'}</div>
-  <p class="note">Removing a certification takes the role away. The training can be reassigned below.</p></section>
- <section class="panel"><h2>Training</h2>${asg.length||e.requested.length?`<div>${asg.map(id=>`<div class="certrow"><span class="chip" style="background:#fff;color:#111">${esc(mod(id).name)}</span><span class="when">${pctOf(e,id)}% complete</span><button class="x" data-unassign="${id}">Unassign</button></div>`).join('')}
+  <p class="note">Removing a certification takes the role away. The training can be reassigned below. Crew Handbook and Food Safety are reassigned automatically, because everyone is required to complete them.</p></section>
+ <section class="panel"><h2>Training</h2>${asg.length||e.requested.length?`<div>${asg.map(id=>`<div class="certrow"><span class="chip" style="background:#fff;color:#111">${esc(mod(id).name)}</span><span class="when">${pctOf(e,id)}% complete</span>${REQUIRED.includes(id)?'<span class="reqtag">Required for everyone</span>':`<button class="x" data-unassign="${id}">Unassign</button>`}</div>`).join('')}
    ${e.requested.filter(id=>mod(id)&&!asg.includes(id)).map(id=>`<div class="certrow"><span class="chip" style="background:#fde3d3;color:#8a3d10">${esc(mod(id).name)}</span><span class="when">Requested by ${esc(e.first)}</span><button class="x" data-approve1="${id}">Approve</button></div>`).join('')}</div>`:'<p>No training in progress.</p>'}
   <form class="row" id="fA1" style="margin-top:16px"><label class="sr" for="a1">Module</label><select class="field" id="a1">${modOpts(canAssign)}</select><button class="btn acc" style="flex:0 0 auto" ${canAssign.length?'':'disabled'}>Assign</button></form></section>
  <section class="panel bar"><h2>Remove Employee</h2><div id="rmRow"><button class="x" id="rmEmp">Remove from crew</button></div></section>
@@ -882,6 +898,7 @@ document.addEventListener('keydown',ev=>{
  if((ev.key==='ArrowDown'||ev.key==='ArrowUp')&&ev.target.closest('#menu')){ev.preventDefault();const items=[...$('menu').querySelectorAll('button')];let i=items.indexOf(document.activeElement);i=(i+(ev.key==='ArrowDown'?1:-1)+items.length)%items.length;items[i].focus()}
 });
 window.addEventListener('hashchange',render);
+if(ensureReq())save();
 render();
 }
 </script>

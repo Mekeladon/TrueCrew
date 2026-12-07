@@ -3,6 +3,21 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.10 — 12/7/2026
+
+<img src="img/changelog/v1.10-before.jpg" width="240" alt="Before: Andrew's Training page in version 1.9"><br>
+*Before: Andrew's Training page in version 1.9, with only Cashier assigned*
+
+### Crew Handbook and Food Safety required for everyone (App)
+- Everyone who is not yet trained on the Crew Handbook or Food Safety now has them assigned automatically, including every current employee.
+- New employees get both as soon as they are added or sign up. For new sign-ups, the Crew Handbook comes first.
+- Their tiles on the Training page show a Required badge. On the employee page they show Required for everyone instead of an Unassign button.
+- If a manager removes one of these certifications, the module is assigned again automatically.
+
+### TrueCrew logo on PDF reports (App)
+- The PDF reports now show the TrueCrew logo in the header instead of the word TrueCrew, and a small logo in the footer of every page.
+- The logo is drawn from the logo file itself, so it stays sharp at any zoom.
+
 ## Version 1.9 — 12/7/2026
 
 <img src="img/changelog/v1.9-before.jpg" width="240" alt="Before: dashboard announcements in version 1.8"><br>
