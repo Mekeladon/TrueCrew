@@ -3,6 +3,16 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.7 — 12/7/2026
+
+<img src="img/changelog/v1.7-before.jpg" width="240" alt="Before: Overall Training Report in version 1.6"><br>
+*Before: Overall Training Report in version 1.6, without Digital*
+
+### Digital kept, Fryers name back (App)
+- Digital is back as a Front of House position, for Curdside and DoorDash orders. Its new starter module has two lessons, Curdside Pickup and DoorDash & Delivery Orders, each with a reading and a quiz, plus a video spot.
+- Priya Shah's Digital certificate is back.
+- Fryer is named Fryers again.
+
 ## Version 1.6 — 12/7/2026
 
 <img src="img/changelog/v1.6-before.jpg" width="240" alt="Before: Overall Training Report in version 1.5"><br>
