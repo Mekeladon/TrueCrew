@@ -3,6 +3,16 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.8 — 12/7/2026
+
+<img src="img/changelog/v1.8-before.jpg" width="240" alt="Before: Cashier drop-down in version 1.7"><br>
+*Before: Cashier drop-down in version 1.7, with the 4 original demo employees*
+
+### Personas added to the crew (App)
+- The four personas are now employees: Chad Doe (Owner), Gavin Custard (Manager), Emanon Butter (Cashier) and Burger Wright (Kitchen). Andrew, Priya, Luis and Jenna stay too.
+- Their training follows each persona. Chad has Food Safety and Manager. Gavin is trained on almost every station. Emanon is trained on Cashier, is partway through Custard and has requested Drive Thru. Burger is trained on most kitchen stations, is assigned Food Safety and has requested Prep.
+- Chad and Gavin have manager access. Owner and Manager were added to the job titles on the employee page.
+
 ## Version 1.7 — 12/7/2026
 
 <img src="img/changelog/v1.7-before.jpg" width="240" alt="Before: Overall Training Report in version 1.6"><br>

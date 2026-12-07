@@ -280,6 +280,11 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/7/2026',version:'1.8',before:{img:'v1.8-before.jpg',caption:'Cashier drop-down in version 1.7, with the 4 original demo employees'},items:[
+  {title:'Personas added to the crew',where:'App',notes:[
+   'The four personas are now employees: Chad Doe (Owner), Gavin Custard (Manager), Emanon Butter (Cashier) and Burger Wright (Kitchen). Andrew, Priya, Luis and Jenna stay too.',
+   'Their training follows each persona. Chad has Food Safety and Manager. Gavin is trained on almost every station. Emanon is trained on Cashier, is partway through Custard and has requested Drive Thru. Burger is trained on most kitchen stations, is assigned Food Safety and has requested Prep.',
+   'Chad and Gavin have manager access. Owner and Manager were added to the job titles on the employee page.']}]},
  {date:'12/7/2026',version:'1.7',before:{img:'v1.7-before.jpg',caption:'Overall Training Report in version 1.6, without Digital'},items:[
   {title:'Digital kept, Fryers name back',where:'App',notes:[
    'Digital is back as a Front of House position, for Curdside and DoorDash orders. Its new starter module has two lessons, Curdside Pickup and DoorDash & Delivery Orders, each with a reading and a quiz, plus a video spot.',
@@ -362,13 +367,18 @@ const seed=()=>({
   {id:'e1',first:'Andrew',last:'Mills',email:'andrew@example.com',title:'Crew Member',mgr:true,photo:'avatar',trained:['drive','dishes'],certs:{drive:'9/14/2026',dishes:'10/2/2026'},assigned:['cashier'],requested:['fryers'],prog:{cashier:{step:0,part:0,watch:.72}}},
   {id:'e2',first:'Priya',last:'Shah',email:'priya@example.com',title:'Shift Lead',mgr:false,trained:['cashier','drive','set','digital'],certs:{cashier:'6/3/2026',drive:'6/20/2026',set:'7/11/2026',digital:'8/1/2026'},assigned:['grill'],requested:[],prog:{grill:{step:1,part:0,watch:0}}},
   {id:'e3',first:'Luis',last:'Ortega',email:'luis@example.com',title:'Crew Member',mgr:false,trained:['dishes'],certs:{dishes:'11/2/2026'},assigned:['fryers'],requested:['grill'],prog:{fryers:{step:0,part:0,watch:.5}}},
-  {id:'e4',first:'Jenna',last:'Cole',email:'jenna@example.com',title:'Crew Member',mgr:false,trained:['cashier','dishes','fryers','grill'],certs:{cashier:'3/9/2026',dishes:'3/1/2026',fryers:'4/18/2026',grill:'5/22/2026'},assigned:[],requested:[],prog:{}}],
+  {id:'e4',first:'Jenna',last:'Cole',email:'jenna@example.com',title:'Crew Member',mgr:false,trained:['cashier','dishes','fryers','grill'],certs:{cashier:'3/9/2026',dishes:'3/1/2026',fryers:'4/18/2026',grill:'5/22/2026'},assigned:[],requested:[],prog:{}},
+  {id:'p1',first:'Chad',last:'Doe',email:'chad@example.com',title:'Owner',mgr:true,persona:true,trained:['safety','manager'],certs:{safety:'1/15/2026',manager:'1/22/2026'},assigned:[],requested:[],prog:{}},
+  {id:'p2',first:'Gavin',last:'Custard',email:'gavin@example.com',title:'Manager',mgr:true,persona:true,trained:['cashier','set','drive','runner','custard','digital','dishes','fryers','buns','grill','middle','safety','manager'],certs:{cashier:'6/14/2023',set:'7/2/2023',drive:'8/20/2023',runner:'6/20/2023',custard:'9/9/2023',digital:'3/4/2024',dishes:'6/10/2023',fryers:'1/12/2024',buns:'2/2/2024',grill:'11/18/2024',middle:'5/6/2024',safety:'5/30/2025',manager:'6/15/2025'},assigned:[],requested:[],prog:{}},
+  {id:'p3',first:'Emanon',last:'Butter',email:'emanon@example.com',title:'Crew Member',mgr:false,persona:true,trained:['cashier'],certs:{cashier:'10/12/2026'},assigned:['custard'],requested:['drive'],prog:{custard:{step:0,part:1,watch:.4}}},
+  {id:'p4',first:'Burger',last:'Wright',email:'burger@example.com',title:'Crew Member',mgr:false,persona:true,trained:['dishes','fryers','buns','grill','middle'],certs:{dishes:'2/3/2025',fryers:'4/11/2025',buns:'6/1/2025',grill:'10/20/2025',middle:'3/14/2026'},assigned:['safety'],requested:['prep'],prog:{}}],
  ann:[{text:'Stop taste testing the custard, it tastes the same as yesterday.',by:'Gavin',date:'11/22/2026'}]});
 let S=null;try{S=JSON.parse(localStorage.getItem('truecrew4'))}catch(e){}
 if(!S||!S.modules)S=seed();
 if(!S.v6){const SM=seed().modules,had=Object.fromEntries(S.modules.map(m=>[m.id,m]));
  S.modules=[...SM.map(m=>m.id==='cashier'&&had.cashier?had.cashier:m),...S.modules.filter(m=>!SM.some(x=>x.id===m.id))];
  S.v6=S.v7=true;try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}}
+if(!S.v8){seed().emps.filter(e=>e.persona&&!S.emps.some(x=>x.id===e.id)).forEach(e=>S.emps.push(e));S.v8=true;try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}}
 if(!S.v7){const SM=seed().modules;if(!S.modules.some(m=>m.id==='digital')){const at=S.modules.findIndex(m=>m.id==='custard');S.modules.splice(at<0?S.modules.length:at+1,0,SM.find(m=>m.id==='digital'))}
  const fr=S.modules.find(m=>m.id==='fryers');if(fr&&fr.name==='Fryer')fr.name='Fryers';
  S.v7=true;try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}}
@@ -645,7 +655,7 @@ function employee(){
    <label><span class="sr">First name</span><input class="field" id="eF" value="${esc(e.first)}" placeholder="First Name" required></label>
    <label><span class="sr">Last name</span><input class="field" id="eL" value="${esc(e.last)}" placeholder="Last Name"></label>
    <label><span class="sr">Email</span><input class="field" id="eE" type="email" value="${esc(e.email)}" placeholder="Email"></label>
-   <label><span class="sr">Job title</span><select class="field" id="eT">${['Crew Member','Shift Lead','Assistant Manager','General Manager'].map(t=>`<option ${t===e.title?'selected':''}>${t}</option>`).join('')}</select></label></div>
+   <label><span class="sr">Job title</span><select class="field" id="eT">${['Crew Member','Shift Lead','Manager','Assistant Manager','General Manager','Owner'].map(t=>`<option ${t===e.title?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <label class="check"><input type="checkbox" id="eM" ${e.mgr?'checked':''}> Manager access (can assign modules and manage crew)</label>
   <button class="btn acc" style="margin-top:10px">Save</button></form>
  <section class="panel"><h2>Certifications</h2><div id="certs">${e.trained.filter(id=>mod(id)).map(id=>`<div class="certrow" data-row="${id}"><span class="chip">${esc(mod(id).name)}</span><span class="when">Certified ${esc(e.certs[id]||'—')}</span><button class="x" data-uncert="${id}">Remove</button></div>`).join('')||'<p>No certifications yet.</p>'}</div>
