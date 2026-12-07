@@ -3,6 +3,16 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.4 — 12/7/2026
+
+<img src="img/changelog/v1.4-before.jpg" width="240" alt="Before: Overall Training Report in version 1.3"><br>
+*Before: Overall Training Report in version 1.3, showing only counts*
+
+### Report drop-downs for each position (App)
+- In Manager → Reports → Overall Training Report, click a position (for example Cashier) to open a list of who is Trained, In training and Not started. Click it again to close it.
+- Trained shows the date each person was certified. In training shows how far along each person is. Not started marks anyone who has requested that training.
+- Click a name to go to that employee's page. Positions you open stay open when you switch the report and come back.
+
 ## Version 1.3 — 12/7/2026
 
 <img src="img/changelog/v1.3-before.jpg" width="240" alt="Before: Change Log page in version 1.2"><br>
