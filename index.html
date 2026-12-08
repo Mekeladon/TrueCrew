@@ -35,7 +35,7 @@ window.TC_FONTS={ADOBE_PROJECT_ID:'',SELF_HOSTED:false};
 @font-face{font-family:"TC Body";font-weight:500;font-style:italic;src:local("Gotham Rounded Medium Italic"),local("GothamRounded-MediumItalic")}
 @font-face{font-family:"TC Body";font-weight:700;font-style:normal;src:local("Gotham Rounded Bold"),local("GothamRounded-Bold")}
 @font-face{font-family:"TC Body";font-weight:700;font-style:italic;src:local("Gotham Rounded Bold Italic"),local("GothamRounded-BoldItalic")}
-:root{--head:"TC Head","Brothers","Alfa Slab One",Georgia,serif;--body:"TC Body","Gotham Rounded","Gotham Rounded SSm",Nunito,system-ui,sans-serif;--blue:#005696;--accent:#F0803C;--dark:#272635;--cream:#FFFFFA;--bg:#FFFFFA;--ink:#272635;--surface:#FFFFFA;--page:#6699BE;--capbg:#272635;--capink:#fff;--dotc:#00508C;--muted:#5d5c6e;color-scheme:light}
+:root{--w:1280px;--gut:clamp(16px,3vw,40px);--head:"TC Head","Brothers","Alfa Slab One",Georgia,serif;--body:"TC Body","Gotham Rounded","Gotham Rounded SSm",Nunito,system-ui,sans-serif;--blue:#005696;--accent:#F0803C;--dark:#272635;--cream:#FFFFFA;--bg:#FFFFFA;--ink:#272635;--surface:#FFFFFA;--page:#6699BE;--capbg:#272635;--capink:#fff;--dotc:#00508C;--muted:#5d5c6e;color-scheme:light}
 html[data-mode=dark]{--bg:#1c1b26;--ink:#f1f1ea;--surface:#262535;--page:#14273a;--capbg:#FFFFFA;--capink:#272635;--dotc:#a9cdf0;--muted:#b9b8c6;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -49,7 +49,7 @@ a{color:inherit}
 
 /* top bar */
 .strip{height:14px;background:#272635}
-nav{position:relative;z-index:10;background:var(--blue);min-height:50px;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 max(4vw,12px);box-shadow:0 4px 6px rgba(0,0,0,.35)}
+nav{position:relative;z-index:10;background:var(--blue);min-height:50px;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 max(var(--gut),calc((100% - var(--w))/2 + var(--gut)));box-shadow:0 4px 6px rgba(0,0,0,.35)}
 nav a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:12px 10px}
 nav a[aria-current=page]{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--accent);text-decoration-thickness:3px}
 .who{position:relative;margin-left:12px}
@@ -67,15 +67,32 @@ nav a[aria-current=page]{text-decoration:underline;text-underline-offset:6px;tex
 /* hero */
 .hero{position:relative;height:clamp(150px,16.7vw,240px);background:var(--bg);border-bottom:6px solid var(--blue);box-shadow:0 5px 0 #272635,0 9px 8px rgba(0,0,0,.25);margin-bottom:34px;overflow:hidden}
 .ht{position:absolute;left:0;top:0;height:100%;aspect-ratio:237/240;background:var(--dotc);-webkit-mask:url(img/halftone.svg) 0 0/100% 100% no-repeat;mask:url(img/halftone.svg) 0 0/100% 100% no-repeat;pointer-events:none}
-.hin{position:relative;height:100%;max-width:700px;margin:0 auto;padding:0 clamp(16px,6vw,60px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hin{position:relative;height:100%;max-width:var(--w);margin:0 auto;padding:0 calc(var(--gut) + clamp(18px,6vw,44px));display:flex;align-items:center;justify-content:space-between;gap:16px}
 .hero h1{font-size:clamp(30px,4.6vw,46px)}
 .hpct{font-family:var(--head);font-weight:700;font-synthesis-weight:none;font-size:clamp(30px,4.6vw,46px)}
-.brandrow{position:relative;height:100%;max-width:860px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:10px 24px}
+.brandrow{position:relative;height:100%;max-width:1000px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:10px 24px}
 .brandrow img{width:min(250px,50vw);height:auto}
 .tag{font-weight:800;font-size:clamp(16px,2.2vw,21px)}
 
 /* layout + cards */
-main{max-width:700px;margin:0 auto;padding:0 16px 70px;display:grid;gap:30px}
+main{max-width:var(--w);margin:0 auto;padding:0 var(--gut) 70px;display:grid;grid-template-columns:minmax(0,1fr);gap:30px;align-items:start}
+/* reading pages stay a comfortable width */
+main[data-page=learn],main[data-page=module]{max-width:1040px}main[data-page=cert]{max-width:900px}
+.hero.narrow .hin{max-width:1040px}
+/* computers and tablets in landscape: use the width for side-by-side panels */
+@media(min-width:1000px){
+ main[data-page=dashboard],main[data-page=manager],main[data-page=employee],main[data-page=account-settings]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main[data-page=dashboard]>:first-child,main[data-page=manager]>:first-child,main[data-page=employee]>:first-child,main[data-page=employee]>.bar,main[data-page=employee]>.link{grid-column:1/-1}
+ main[data-page=dashboard]>*,main[data-page=manager]>*,main[data-page=employee]>*,main[data-page=account-settings]>*{align-self:stretch}
+ main[data-page=employee]>.link{justify-self:start;align-self:start}
+ .mbar{align-content:center}
+ main[data-page=manager] .mbar{grid-template-columns:minmax(0,1fr) 48px;row-gap:12px}
+ main[data-page=manager] .mbar h2{grid-column:1;grid-row:1}
+ main[data-page=manager] .mbar .field{grid-column:1;grid-row:2;max-width:320px}
+ main[data-page=manager] .mbar .arrowbtn{grid-column:2;grid-row:1/span 2}
+}
+/* tablets in portrait: two columns for the short settings cards */
+@media(min-width:760px) and (max-width:999.98px){main[data-page=account-settings]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px}
 .card,.panel{padding:26px clamp(18px,6vw,44px) 30px;box-shadow:0 6px 6px rgba(0,0,0,.45)}
 .card{background:var(--surface);color:var(--ink)}
@@ -318,6 +335,13 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/8/2026',version:'1.15',before:{img:'v1.15-before.jpg',caption:'Dashboard in version 1.14 on a computer, with a narrow column and wide side margins'},items:[
+  {title:'Wider layout for computers and tablets',where:'App',notes:[
+   'Pages now use up to 1280 pixels of width instead of 700, so the side margins on wide screens are much smaller. The menu bar, page title and content line up on the same edges.',
+   'On computers and tablets held sideways, panels sit side by side. The dashboard shows Announcements next to You\'re Trained On. The Manager page shows its tools in two columns under Reports, and the employee page and Settings use two columns too.',
+   'The Overall Training Report and the training tiles use the full width.',
+   'Lessons, videos, quizzes, certificates and the module editor stay a comfortable reading width.',
+   'Tablets held upright and phones keep a single column, with smaller margins on small screens.']}]},
  {date:'12/8/2026',version:'1.14',before:{img:'v1.14-before.jpg',caption:'The TrueCrew app in Claude before this update, still the original version from 12/2'},items:[
   {title:'App in Claude brought up to date',where:'Claude',notes:[
    'The TrueCrew app in Claude now has everything on the claude branch, so new changes can be tested there before they go to the live site.',
@@ -520,7 +544,7 @@ function render(){
  if(!S.user)r='login';else if(r==='login')r='dashboard';
  if(!ROUTES[r])r='dashboard';
  if(['manager','module','employee'].includes(r)&&!me()?.mgr){if(location.hash.slice(1)===r)history.replaceState(null,'','#dashboard');r='dashboard'}
- stopVideo();const M0=$('main');M0.oninput=M0.onchange=M0.onclick=null;
+ stopVideo();const M0=$('main');M0.oninput=M0.onchange=M0.onclick=null;M0.dataset.page=r;$('hero').classList.toggle('narrow',['learn','module','cert'].includes(r));
  document.body.dataset.skin=SKIN[r]||'new';
  const navR={learn:'training',cert:'training',module:'manager',employee:'manager',changelog:'account-settings'}[r]||r;
  const u=me();

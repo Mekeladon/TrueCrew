@@ -3,6 +3,18 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.15 — 12/8/2026
+
+<img src="img/changelog/v1.15-before.jpg" width="240" alt="Before: dashboard in version 1.14 on a computer"><br>
+*Before: Dashboard in version 1.14 on a computer, with a narrow column and wide side margins*
+
+### Wider layout for computers and tablets (App)
+- Pages now use up to 1280 pixels of width instead of 700, so the side margins on wide screens are much smaller. The menu bar, page title and content line up on the same edges.
+- On computers and tablets held sideways, panels sit side by side. The dashboard shows Announcements next to You're Trained On. The Manager page shows its tools in two columns under Reports, and the employee page and Settings use two columns too.
+- The Overall Training Report and the training tiles use the full width.
+- Lessons, videos, quizzes, certificates and the module editor stay a comfortable reading width.
+- Tablets held upright and phones keep a single column, with smaller margins on small screens.
+
 ## Version 1.14 — 12/8/2026
 
 <img src="img/changelog/v1.14-before.jpg" width="240" alt="Before: the TrueCrew app in Claude, still the original version"><br>
