@@ -297,6 +297,14 @@ html[data-mode=dark] .logwhere{color:#a9cdf0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){nav a{padding:12px 6px}.hero{margin-bottom:24px}main{gap:24px}}
 </style>
+<!-- Microsoft Clarity (visitor analytics), project zpy9ootfun -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zpy9ootfun");
+</script>
 </head>
 <body>
 <div class="strip"></div>
@@ -335,6 +343,11 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/8/2026',version:'1.16',before:{img:'v1.16-before.jpg',caption:'Dashboard in version 1.15. Clarity does not change how any screen looks'},items:[
+  {title:'Microsoft Clarity added',where:'App',notes:[
+   'The Microsoft Clarity tracking code (project zpy9ootfun) is now on the page, so Clarity can record visits, heatmaps and session replays.',
+   'It works on the GitHub Pages site once this is pushed to main. Inside Claude, outside scripts are blocked, so Clarity does not run in the app there.',
+   'Nothing on screen changes.']}]},
  {date:'12/8/2026',version:'1.15',before:{img:'v1.15-before.jpg',caption:'Dashboard in version 1.14 on a computer, with a narrow column and wide side margins'},items:[
   {title:'Wider layout for computers and tablets',where:'App',notes:[
    'Pages now use up to 1280 pixels of width instead of 700, so the side margins on wide screens are much smaller. The menu bar, page title and content line up on the same edges.',

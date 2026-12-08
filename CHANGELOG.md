@@ -3,6 +3,16 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.16 — 12/8/2026
+
+<img src="img/changelog/v1.16-before.jpg" width="240" alt="Before: dashboard in version 1.15"><br>
+*Before: Dashboard in version 1.15. Clarity does not change how any screen looks*
+
+### Microsoft Clarity added (App)
+- The Microsoft Clarity tracking code (project zpy9ootfun) is now on the page, so Clarity can record visits, heatmaps and session replays.
+- It works on the GitHub Pages site once this is pushed to main. Inside Claude, outside scripts are blocked, so Clarity does not run in the app there.
+- Nothing on screen changes.
+
 ## Version 1.15 — 12/8/2026
 
 <img src="img/changelog/v1.15-before.jpg" width="240" alt="Before: dashboard in version 1.14 on a computer"><br>
