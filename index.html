@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrueCrew</title>
+<meta name="claude:search" content="TrueCrew is a clickable wireframe of a crew training app for a fast food franchise. Crew members take lessons, videos and quizzes for each station and earn certificates; managers assign training, track goals in reports, post announcements and download PDF reports. Blue and orange restaurant-style design, like a training portal or learning management system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
@@ -317,6 +318,12 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/8/2026',version:'1.14',before:{img:'v1.14-before.jpg',caption:'The TrueCrew app in Claude before this update, still the original version from 12/2'},items:[
+  {title:'App in Claude brought up to date',where:'Claude',notes:[
+   'The TrueCrew app in Claude now has everything on the claude branch, so new changes can be tested there before they go to the live site.',
+   'From now on, the app in Claude is updated with every change, and the live site only when you say to push.']},
+  {title:'Download PDF works inside Claude',where:'App',notes:[
+   'Inside Claude, Download PDF asks you to confirm saving the file. On the live site it downloads straight away, as before.']}]},
  {date:'12/7/2026',version:'1.13',before:{img:'v1.13-before.jpg',caption:'Dashboard announcements in version 1.12, showing the acknowledged count to managers'},items:[
   {title:'Acknowledgment counts only on the Manager page',where:'App',notes:[
    'The dashboard no longer shows how many people have acknowledged an announcement, even to managers. Everyone just sees the announcement and their own Acknowledge button or acknowledged date.',
@@ -733,7 +740,7 @@ function manager(){
   const n=ev.target.closest('[data-mgemp]');if(n){S.empSel=n.dataset.mgemp;save();go('employee');return}
   const r=ev.target.closest('tr.mrow');if(!r)return;const id=r.dataset.mod,d=$('det-'+id),b=r.querySelector('.mtog'),o=d.hidden;
   d.hidden=!o;r.classList.toggle('open',o);b.setAttribute('aria-expanded',o);o?OPENREP.add(id):OPENREP.delete(id);if(ev.target.closest('.mtog')==null)b.focus()};
- $('pdfRep').onclick=()=>{try{const n=downloadPDF($('rType').value,$('rEmp').value);toast('Downloaded '+n)}catch(err){console.error(err);toast('Could not create the PDF.')}};
+ $('pdfRep').onclick=async()=>{try{const n=await downloadPDF($('rType').value,$('rEmp').value);toast('Saved '+n)}catch(err){const c=err&&err.code;if(!c)console.error(err);toast(c==='declined'?'PDF not saved.':c==='rate_limited'?'One moment, then try again.':c?'Saving files is not available here. Try the GitHub Pages version.':'Could not create the PDF.')}};
  $('copyRep').onclick=async()=>{const txt=[...$('report').querySelectorAll('tr:not(.mdet)')].map(r=>[...r.cells].map(c=>(c.querySelector('.goalin')?.value??c.textContent).trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Report copied. Paste it into a doc or sheet to print.')}catch(err){toast('Copy was blocked by the browser.')}};
  $('newMod').onclick=()=>{S.draft={id:null,name:'',cat:'Front of House',img:'',steps:[{t:'',blocks:[newBlock('text'),newBlock('video'),newBlock('quiz')]}]};save();go('module')};
  $('editMod').onclick=()=>{S.draft=JSON.parse(JSON.stringify(mod($('editSel').value)));save();go('module')};
@@ -839,7 +846,11 @@ function reportPDF(kind,eid){
    d.text(C[2]+8,d.y+7,e.certs[m.id]||'—',{sz:10});const bw=R-C[3]-60;d.rect(C[3]+8,d.y+8,bw,7,'#e3e7ee');if(pc)d.rect(C[3]+8,d.y+8,bw*pc/100,7,'#F0803C');d.text(R-8,d.y+7,pc+'%',{f:'B',sz:9,align:'right'});
    d.line(d.M,d.y+22,R,d.y+22);d.y+=22})});
  return {bytes:d.bytes(),name:`TrueCrew-${(full(e)||'Employee').replace(/[^A-Za-z0-9]+/g,'-')}-Training-Report-${when.replace(/\//g,'-')}.pdf`}}
-function downloadPDF(kind,eid){const {bytes,name}=reportPDF(kind,eid);const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return name}
+/* Inside Claude (the TrueCrew artifact) a page can't start downloads itself, so the file goes through Claude's save prompt.
+   On GitHub Pages there is no window.claude, and the browser downloads it directly. */
+async function downloadPDF(kind,eid){const {bytes,name}=reportPDF(kind,eid);
+ if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename:name,data:bytes});return name}
+ const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return name}
 
 /* ---------- manage employee ---------- */
 function employee(){

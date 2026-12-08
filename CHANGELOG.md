@@ -3,6 +3,18 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.14 — 12/8/2026
+
+<img src="img/changelog/v1.14-before.jpg" width="240" alt="Before: the TrueCrew app in Claude, still the original version"><br>
+*Before: The TrueCrew app in Claude before this update, still the original version from 12/2*
+
+### App in Claude brought up to date (Claude)
+- The TrueCrew app in Claude now has everything on the claude branch, so new changes can be tested there before they go to the live site.
+- From now on, the app in Claude is updated with every change, and the live site only when you say to push.
+
+### Download PDF works inside Claude (App)
+- Inside Claude, Download PDF asks you to confirm saving the file. On the live site it downloads straight away, as before.
+
 ## Version 1.13 — 12/7/2026
 
 <img src="img/changelog/v1.13-before.jpg" width="240" alt="Before: dashboard announcements in version 1.12"><br>
