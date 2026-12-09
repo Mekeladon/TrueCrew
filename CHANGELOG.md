@@ -3,6 +3,16 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.21 — 12/9/2026
+
+<img src="img/changelog/v1.21-before.jpg" width="240" alt="Before: Jenna Cole's Employee Training Report in variant A"><br>
+*Before: Jenna Cole's Employee Training Report in variant A, version 1.20. Nothing on screen changes*
+
+### Clarity measures printing Jenna Cole's training report (App)
+- When someone saves the PDF of Jenna Cole's Employee Training Report, the app tells Microsoft Clarity. It sends the event `print_report`, the tag `print_report = completed`, and the tag `time_to_complete`. It works in both variants: from the Reports dropdown in variant A, and from Jenna's employee page in variant B.
+- `time_to_complete` is the time from opening the site to saving the PDF: `0-10s`, `10-30s`, `30-60s`, `60s+` (one to two minutes) or `120s+` (two minutes or more).
+- Only the first save in each visit is counted, and only if the PDF is actually saved. Nothing on screen changes, and Clarity only runs on the GitHub Pages site.
+
 ## Version 1.20 — 12/9/2026
 
 <img src="img/changelog/v1.20-before.jpg" width="240" alt="Before: variant B employee page in version 1.19"><br>

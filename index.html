@@ -401,6 +401,11 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/9/2026',version:'1.21',before:{img:'v1.21-before.jpg',caption:'Jenna Cole\'s Employee Training Report in variant A, version 1.20. Nothing on screen changes'},items:[
+  {title:'Clarity measures printing Jenna Cole\'s training report',where:'App',notes:[
+   'When someone saves the PDF of Jenna Cole\'s Employee Training Report, the app tells Microsoft Clarity. It sends the event print_report, the tag print_report = completed, and the tag time_to_complete. It works in both variants: from the Reports dropdown in variant A, and from Jenna\'s employee page in variant B.',
+   'time_to_complete is the time from opening the site to saving the PDF: 0-10s, 10-30s, 30-60s, 60s+ (one to two minutes) or 120s+ (two minutes or more).',
+   'Only the first save in each visit is counted, and only if the PDF is actually saved. Nothing on screen changes, and Clarity only runs on the GitHub Pages site.']}]},
  {date:'12/9/2026',version:'1.20',before:{img:'v1.20-before.jpg',caption:'Variant B employee page in version 1.19, with a separate Training box beside Certifications'},items:[
   {title:'Variant B: assign training from the Training Report',where:'App',notes:[
    'In variant B, the employee page no longer has a separate Training box.',
@@ -819,7 +824,13 @@ const empAction=(e,m)=>{const st=status(e,m.id),nm=esc(m.name),who=esc(full(e));
 const empReportHTML=(e,act=false)=>`<div class="repwrap"><table class="rep${act?' emprept':''}"><colgroup>${act?'<col style="width:24%"><col style="width:17%"><col style="width:16%"><col style="width:25%"><col style="width:18%">':'<col style="width:28%"><col style="width:22%"><col style="width:22%"><col style="width:28%">'}</colgroup>
    <thead><tr><th scope="col">Module</th><th scope="col">Status</th><th scope="col">Certified</th><th scope="col">Progress</th>${act?'<th scope="col" class="act">Action</th>':''}</tr></thead><tbody>
    ${grouped(S.modules).map(([c,ms])=>grpRow(c,act?5:4)+ms.map(m=>{const st=status(e,m.id),pc=pctOf(e,m.id);return`<tr><td><b>${esc(m.name)}</b></td><td><span class="pill ${st}">${STAT[st]}</span></td><td>${esc(e.certs[m.id]||'—')}</td><td><div class="meter"><span><i style="width:${pc}%"></i></span><b>${pc}%</b></div></td>${act?`<td class="act">${empAction(e,m)}</td>`:''}</tr>`}).join('')).join('')}</tbody></table></div>`;
-const pdfClick=async(kind,eid)=>{try{const n=await downloadPDF(kind,eid);toast('Saved '+n)}catch(err){const c=err&&err.code;if(!c)console.error(err);toast(c==='declined'?'PDF not saved.':c==='rate_limited'?'One moment, then try again.':c?'Saving files is not available here. Try the GitHub Pages version.':'Could not create the PDF.')}};
+/* Task measure: time from opening the site to printing (saving the PDF of) Jenna Cole's training report.
+   Counted once per visit, on the first successful save. The clock starts when the page starts loading. */
+let PRINT_DONE=false;
+const timeBucket=sec=>sec<10?'0-10s':sec<30?'10-30s':sec<60?'30-60s':sec<120?'60s+':'120s+';
+const trackJennaPrint=()=>{if(PRINT_DONE)return;PRINT_DONE=true;const sec=performance.now()/1000,bucket=timeBucket(sec);
+ try{if(typeof window.clarity==='function'){window.clarity('event','print_report');window.clarity('set','print_report','completed');window.clarity('set','time_to_complete',bucket)}}catch(e){}};
+const pdfClick=async(kind,eid)=>{try{const n=await downloadPDF(kind,eid);toast('Saved '+n);if(kind==='emp'&&eid==='e4')trackJennaPrint()}catch(err){const c=err&&err.code;if(!c)console.error(err);toast(c==='declined'?'PDF not saved.':c==='rate_limited'?'One moment, then try again.':c?'Saving files is not available here. Try the GitHub Pages version.':'Could not create the PDF.')}};
 const copyReport=async el=>{const txt=[...el.querySelectorAll('tr:not(.mdet)')].map(r=>[...r.cells].filter(c=>!c.classList.contains('act')).map(c=>(c.querySelector('.goalin')?.value??c.textContent).trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Report copied. Paste it into a doc or sheet to print.')}catch(err){toast('Copy was blocked by the browser.')}};
 const repBtns=(pdf,copy)=>`<div class="repbtns"><button class="btn acc" id="${pdf}">Download PDF</button><button class="btn" id="${copy}">Copy</button></div>`;
 
