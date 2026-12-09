@@ -3,6 +3,21 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.19 — 12/9/2026
+
+<img src="img/changelog/v1.19-before.jpg" width="240" alt="Before: Reports in version 1.18"><br>
+*Before: Reports in version 1.18, with the Employee Training Report picked from the dropdown. Variant A keeps this*
+
+### A/B test: variant A and variant B (App)
+- Everything up to version 1.18 is now variant A. Each first-time visitor is randomly put in variant A or B, and their browser remembers it, so they see the same variant when they come back.
+- Add `?variant=a` or `?variant=b` to the address to preview a variant, for example `…/TrueCrew/?variant=b`. A preview lasts for that visit only and does not change the visitor's own assignment.
+- Each visit tells Microsoft Clarity which variant it is, with `clarity("set", "variant", "A")` or `("variant", "B")`. Preview visits are also tagged `preview = yes`, so they can be filtered out.
+- Inside Claude the address can't carry `?variant=`, so Settings → Demo Tools has an A/B switch there. It also shows while previewing, but never to regular visitors.
+
+### Variant B: employee reports on employee pages (App)
+- In variant B, the Manager page's report box is titled Training Report and has no dropdown. It always shows the overall report, with Download PDF and Copy.
+- Each employee's page, opened from Manage Employees, has their own Training Report showing every position's status, certified date and progress, with Download PDF and Copy for that employee.
+
 ## Version 1.18 — 12/9/2026
 
 <img src="img/changelog/v1.18-before.jpg" width="240" alt="Before: Manage Employees in version 1.17 at 820 pixels wide"><br>

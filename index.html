@@ -87,7 +87,7 @@ main[data-page=learn],main[data-page=module]{max-width:1040px}main[data-page=cer
  main[data-page=employee]>.link{justify-self:start;align-self:start}
  main{gap:24px}
  :is(main[data-page=dashboard],main[data-page=manager],main[data-page=employee],main[data-page=account-settings])>:not(.link){padding-top:22px;padding-bottom:24px;align-content:start}
- main[data-page=manager]>.emplist,main[data-page=manager]>#fAnn{grid-column:1/-1}
+ main[data-page=manager]>.emplist,main[data-page=manager]>#fAnn,main[data-page=employee]>.emprep{grid-column:1/-1}
  main .card h2,main .panel h2{margin-bottom:14px}
  main[data-page=manager] .mbar{grid-template-columns:minmax(0,1fr) 48px;align-items:center;row-gap:12px}
  main[data-page=manager] .mbar h2{grid-column:1;grid-row:1;margin:0}
@@ -249,6 +249,9 @@ table.goalrep th,table.goalrep td{padding-left:8px;padding-right:8px}
 table.goalrep .cov small{min-width:44px}
 .legend .glg{width:3px;height:16px;background:#272635;border-radius:2px;vertical-align:-4px}
 .emplist .repwrap{margin-top:0}
+.repbtns{display:flex;gap:10px;flex-wrap:wrap}.repbtns .btn{flex:0 0 auto}
+.vseg{display:flex;gap:6px;margin-left:auto}.vseg .btn{min-width:52px;border:2px solid var(--ink)}
+main[data-page=employee] .emprep .repwrap{margin-top:0}
 .elhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:14px}
 .elhead h2{margin:0}.elhead .field{margin:0;width:min(100%,320px)}
 /* Manage Employees: a table where there is room; below 880px of box width each employee becomes a card with labeled details */
@@ -349,6 +352,18 @@ html[data-mode=dark] .logwhere{color:#a9cdf0}
 <script>
 {
 const root=document.documentElement;
+/* ---------- A/B test ----------
+   A = the original layout. B = the employee training report lives on each employee's page, and the
+   Manager page has one Training Report with no dropdown. ?variant=a or ?variant=b previews a variant
+   for that visit only; otherwise each visitor is randomly assigned once and keeps it. Clarity gets the variant. */
+let VPREVIEW=false;
+let VARIANT=(()=>{let q='';try{q=(new URLSearchParams(location.search).get('variant')||'').toLowerCase()}catch(e){}
+ if(q==='a'||q==='b'){VPREVIEW=true;return q.toUpperCase()}
+ let v=null;try{v=localStorage.getItem('tc-variant')}catch(e){}
+ if(v==='A'||v==='B')return v;
+ v=Math.random()<.5?'A':'B';try{localStorage.setItem('tc-variant',v)}catch(e){}return v})();
+const tellClarity=()=>{try{if(typeof window.clarity==='function'){window.clarity('set','variant',VARIANT);if(VPREVIEW)window.clarity('set','preview','yes')}}catch(e){}};
+root.dataset.variant=VARIANT;tellClarity();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
@@ -379,6 +394,15 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/9/2026',version:'1.19',before:{img:'v1.19-before.jpg',caption:'Reports in version 1.18, with the Employee Training Report picked from the dropdown. Variant A keeps this'},items:[
+  {title:'A/B test: variant A and variant B',where:'App',notes:[
+   'Everything up to version 1.18 is now variant A. Each first-time visitor is randomly put in variant A or B, and their browser remembers it, so they see the same variant when they come back.',
+   'Add ?variant=a or ?variant=b to the address to preview a variant, for example …/TrueCrew/?variant=b. A preview lasts for that visit only and does not change the visitor\'s own assignment.',
+   'Each visit tells Microsoft Clarity which variant it is, with clarity("set", "variant", "A") or ("variant", "B"). Preview visits are also tagged preview = yes, so they can be filtered out.',
+   'Inside Claude the address can\'t carry ?variant=, so Settings → Demo Tools has an A/B switch there. It also shows while previewing, but never to regular visitors.']},
+  {title:'Variant B: employee reports on employee pages',where:'App',notes:[
+   'In variant B, the Manager page\'s report box is titled Training Report and has no dropdown. It always shows the overall report, with Download PDF and Copy.',
+   'Each employee\'s page, opened from Manage Employees, has their own Training Report showing every position\'s status, certified date and progress, with Download PDF and Copy for that employee.']}]},
  {date:'12/9/2026',version:'1.18',before:{img:'v1.18-before.jpg',caption:'Manage Employees in version 1.17 at the width of the Claude side panel (820 pixels), with columns running into each other'},items:[
   {title:'Manage Employees no longer overlaps',where:'App',notes:[
    'In version 1.17 the Manage Employees columns had fixed widths, so below about 900 pixels the role tags, phone numbers, dates and Manage buttons spilled into the next column.',
@@ -755,9 +779,11 @@ function settings(){
   <button class="btn acc">Save Profile</button></form>
  <section class="card"><h2>Change Log</h2><div class="lnk"><p>Every change made to these wireframes through Claude, newest first. Latest: version ${esc(CHANGELOG[0].version)}, ${esc(CHANGELOG[0].date)}.</p><button class="btn acc" data-go="changelog">View Change Log</button></div></section>
  <section class="card"><h2>Demo Tools</h2><div class="row"><label class="sr" for="sw">View as</label><select class="field" id="sw">${S.emps.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>View as ${esc(full(x))}</option>`).join('')}</select><button class="btn dark" id="swBtn">Switch</button></div>
+  ${window.claude||VPREVIEW?`<div class="row" style="margin-top:14px"><span><b>A/B variant</b><br><small>Now showing variant ${VARIANT}${VPREVIEW?' (preview from the address)':''}. Only shown inside Claude or when previewing.</small></span><div class="vseg" role="group" aria-label="Variant">${['A','B'].map(v=>`<button type="button" class="btn ${v===VARIANT?'dark':''}" data-setvariant="${v}" aria-pressed="${v===VARIANT}">${v}</button>`).join('')}</div></div>`:''}
   <div class="row" style="margin-top:14px" id="resetRow"><button class="btn" id="reset" style="border:2px solid var(--ink);background:none;color:var(--ink)">Reset demo data</button></div></section>`;
  document.querySelectorAll('input[name=theme]').forEach(r=>r.onchange=()=>{setPref(r.value);toast(r.value==='auto'?'Theme now matches your device.':`${r.value[0].toUpperCase()+r.value.slice(1)} mode on.`)});
  $('fProf').onsubmit=ev=>{ev.preventDefault();e.first=$('sF').value.trim();e.last=$('sL').value.trim();e.email=$('sE').value.trim();save();render();toast('Profile saved.')};
+ document.querySelectorAll('[data-setvariant]').forEach(b=>b.onclick=()=>{VARIANT=b.dataset.setvariant;if(!VPREVIEW){try{localStorage.setItem('tc-variant',VARIANT)}catch(e){}}root.dataset.variant=VARIANT;tellClarity();settings();toast('Now showing variant '+VARIANT+'.')});
  $('swBtn').onclick=()=>{S.user=$('sw').value;save();go('dashboard');toast('Now viewing as '+me().first)};
  $('reset').onclick=()=>{$('resetRow').innerHTML=`<div class="confirm" style="border:2px solid var(--ink)"><span>Reset all crew, modules and progress?</span><button class="btn acc" id="rYes">Reset</button><button class="btn" id="rNo" style="border:2px solid #272635">Cancel</button></div>`;
   $('rYes').onclick=()=>{S=seed();S.user='e1';save();go('dashboard');toast('Demo data reset.')};$('rNo').onclick=settings};
@@ -770,15 +796,23 @@ function changelog(){
  <button class="link" data-go="account-settings" style="justify-self:start;font-size:16px">← Back to Settings</button>`;
 }
 
+/* ---------- report helpers (both variants) ---------- */
+const empReportHTML=e=>`<div class="repwrap"><table class="rep"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:22%"><col style="width:28%"></colgroup>
+   <thead><tr><th scope="col">Module</th><th scope="col">Status</th><th scope="col">Certified</th><th scope="col">Progress</th></tr></thead><tbody>
+   ${grouped(S.modules).map(([c,ms])=>grpRow(c,4)+ms.map(m=>{const st=status(e,m.id),pc=pctOf(e,m.id);return`<tr><td><b>${esc(m.name)}</b></td><td><span class="pill ${st}">${STAT[st]}</span></td><td>${esc(e.certs[m.id]||'—')}</td><td><div class="meter"><span><i style="width:${pc}%"></i></span><b>${pc}%</b></div></td></tr>`}).join('')).join('')}</tbody></table></div>`;
+const pdfClick=async(kind,eid)=>{try{const n=await downloadPDF(kind,eid);toast('Saved '+n)}catch(err){const c=err&&err.code;if(!c)console.error(err);toast(c==='declined'?'PDF not saved.':c==='rate_limited'?'One moment, then try again.':c?'Saving files is not available here. Try the GitHub Pages version.':'Could not create the PDF.')}};
+const copyReport=async el=>{const txt=[...el.querySelectorAll('tr:not(.mdet)')].map(r=>[...r.cells].map(c=>(c.querySelector('.goalin')?.value??c.textContent).trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Report copied. Paste it into a doc or sheet to print.')}catch(err){toast('Copy was blocked by the browser.')}};
+const repBtns=(pdf,copy)=>`<div class="repbtns"><button class="btn acc" id="${pdf}">Download PDF</button><button class="btn" id="${copy}">Copy</button></div>`;
+
 /* ---------- manager ---------- */
 const opts=(arr,f)=>arr.map(f).join('');
 function manager(){
  hero('Manager');
  const reqs=S.emps.flatMap(e=>e.requested.filter(r=>mod(r)).map(r=>({e,r})));
- $('main').innerHTML=`<section class="panel"><h2>Reports</h2><div class="row">
+ $('main').innerHTML=`${VARIANT==='B'?`<section class="panel"><div class="elhead"><h2>Training Report</h2>${repBtns('pdfRep','copyRep')}</div><div id="report"></div></section>`:`<section class="panel"><h2>Reports</h2><div class="row">
   <label class="sr" for="rType">Report type</label><select class="field" id="rType" style="flex:1 1 250px"><option value="all">Overall Training Report</option><option value="emp">Employee Training Report</option></select>
   <label class="sr" for="rEmp">Employee</label><select class="field" id="rEmp" hidden>${opts(S.emps,e=>`<option value="${e.id}">${esc(full(e))}</option>`)}</select>
-  <button class="btn acc" id="pdfRep" style="flex:0 0 auto">Download PDF</button><button class="btn" id="copyRep" style="flex:0 0 auto">Copy</button></div><div id="report"></div></section>
+  <button class="btn acc" id="pdfRep" style="flex:0 0 auto">Download PDF</button><button class="btn" id="copyRep" style="flex:0 0 auto">Copy</button></div><div id="report"></div></section>`}
  <section class="panel emplist"><div class="elhead"><h2>Manage Employees</h2><label class="sr" for="empQ">Search employees</label><input class="field" id="empQ" type="search" placeholder="Search name, role, phone or email" autocomplete="off"></div>
   <div class="repwrap"><table class="rep emptab">
    <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Start date</th><th scope="col"><span class="sr">Manage</span></th></tr></thead>
@@ -802,7 +836,8 @@ function manager(){
  const N=S.emps.length;
  const priHTML=()=>{const P=priorities();return`<section class="pri" aria-labelledby="priH"><h3 id="priH" class="prih">Top priorities <small>The 3 positions furthest from their goal</small></h3>${P.length?`<ol class="pricards">${P.map((x,i)=>`<li class="pricard"><span class="prirank">#${i+1}</span><b class="priname">${esc(x.m.name)}</b><span class="prineed">Needs ${x.gap} more trained</span><span class="prisub">${x.t} trained of ${x.g} goal${x.ip?` · ${x.ip} in training`:''}</span><div class="pribar" role="img" aria-label="${x.t} of ${x.g} trained${x.ip?`, ${x.ip} in training`:''}"><i class="t" style="width:${Math.min(100,x.t/x.g*100)}%"></i><i class="p" style="width:${Math.min(100-Math.min(100,x.t/x.g*100),x.ip/x.g*100)}%"></i></div><button type="button" class="prigo" data-prigo="${x.m.id}">See who →</button></li>`).join('')}</ol>`:'<p class="prinone">✓ Every position with a goal has met it.</p>'}</section>`};
  const goalMark=(g,n)=>g==null||g===''?'':`<i class="gmark${g>n?' over':''}" style="left:${Math.min(100,g/n*100)}%" title="Goal: ${g} trained"></i>`;
- const rep=()=>{const all=$('rType').value==='all';$('rEmp').hidden=all;
+ const repKind=()=>VARIANT==='B'?'all':$('rType').value;
+ const rep=()=>{const all=repKind()==='all';if($('rEmp'))$('rEmp').hidden=all;
   if(all){$('report').innerHTML=`<div id="pri">${priHTML()}</div><div class="repwrap"><table class="rep goalrep"><colgroup><col style="width:21%"><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:31%"><col style="width:13%"></colgroup>
    <thead><tr><th scope="col">Module</th><th scope="col" class="c">Trained</th><th scope="col" class="c">In training</th><th scope="col" class="c">Not started</th><th scope="col">Crew ready to work it</th><th scope="col" class="c">Goal</th></tr></thead><tbody>
    ${grouped(S.modules).map(([c,ms])=>grpRow(c,6)+ms.map(m=>{const T=S.emps.filter(e=>e.trained.includes(m.id)),IP=S.emps.filter(e=>!e.trained.includes(m.id)&&(e.assigned.includes(m.id)||e.prog[m.id])),NS=S.emps.filter(e=>!T.includes(e)&&!IP.includes(e)),t=T.length,ip=IP.length,ns=NS.length,open=OPENREP.has(m.id);
@@ -814,10 +849,8 @@ function manager(){
     return`<tr class="mrow${open?' open':''}" data-mod="${m.id}"><td><button type="button" class="mtog" aria-expanded="${open}" aria-controls="det-${m.id}" aria-label="${esc(m.name)}: show who is trained, in training and not started"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(m.name)}</button></td><td class="c">${t}</td><td class="c">${ip}</td><td class="c">${ns}</td><td><div class="cov"><div class="stackw"><div class="stack" role="img" aria-label="${t} trained, ${ip} in training, ${ns} not started${m.goal!=null?`, goal ${m.goal}`:''}"><span class="t" style="width:${t/N*100}%"></span><span class="p" style="width:${ip/N*100}%"></span></div>${goalMark(m.goal,N)}</div><small class="${m.goal!=null&&t>=m.goal?'met':''}">${t} of ${N}</small></div></td><td class="c"><input class="goalin" type="number" min="0" max="999" step="1" inputmode="numeric" value="${m.goal??''}" placeholder="—" data-goal="${m.id}" aria-label="Goal: how many people management wants trained on ${esc(m.name)}"></td></tr>${det}`}).join('')).join('')}</tbody></table></div>
    <p class="note" style="margin-top:10px">Click a position to see who is trained, in training and not started.</p>
    <div class="legend"><span><i style="background:var(--accent)"></i>Trained (can work the station)</span><span><i style="background:repeating-linear-gradient(135deg,#f7b58c 0 4px,#fbd4bd 4px 8px)"></i>In training</span><span><i class="glg"></i>Goal (set in the Goal column)</span><span><i style="background:#e3e7ee"></i>Not started</span></div>`}
-  else{const e=emp($('rEmp').value);$('report').innerHTML=`<div class="repwrap"><table class="rep"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:22%"><col style="width:28%"></colgroup>
-   <thead><tr><th scope="col">Module</th><th scope="col">Status</th><th scope="col">Certified</th><th scope="col">Progress</th></tr></thead><tbody>
-   ${grouped(S.modules).map(([c,ms])=>grpRow(c,4)+ms.map(m=>{const st=status(e,m.id),pc=pctOf(e,m.id);return`<tr><td><b>${esc(m.name)}</b></td><td><span class="pill ${st}">${STAT[st]}</span></td><td>${esc(e.certs[m.id]||'—')}</td><td><div class="meter"><span><i style="width:${pc}%"></i></span><b>${pc}%</b></div></td></tr>`}).join('')).join('')}</tbody></table></div>`}};
- rep();$('rType').onchange=rep;$('rEmp').onchange=rep;
+  else{$('report').innerHTML=empReportHTML(emp($('rEmp').value))}};
+ rep();if($('rType')){$('rType').onchange=rep;$('rEmp').onchange=rep}
  const quick=(ids,mid,focusSel)=>{ids.forEach(eid=>{const e=emp(eid);if(!e||e.trained.includes(mid))return;if(!e.assigned.includes(mid))e.assigned.push(mid);e.requested=e.requested.filter(x=>x!==mid)});
   OPENREP.add(mid);save();const y=scrollY;manager();scrollTo(0,y);
   const f=document.querySelector(focusSel)||document.querySelector(`tr.mrow[data-mod="${mid}"] .mtog`);f?.focus({preventScroll:true});
@@ -835,8 +868,8 @@ function manager(){
   const n=ev.target.closest('[data-mgemp]');if(n){S.empSel=n.dataset.mgemp;save();go('employee');return}
   const r=ev.target.closest('tr.mrow');if(!r)return;const id=r.dataset.mod,d=$('det-'+id),b=r.querySelector('.mtog'),o=d.hidden;
   d.hidden=!o;r.classList.toggle('open',o);b.setAttribute('aria-expanded',o);o?OPENREP.add(id):OPENREP.delete(id);if(ev.target.closest('.mtog')==null)b.focus()};
- $('pdfRep').onclick=async()=>{try{const n=await downloadPDF($('rType').value,$('rEmp').value);toast('Saved '+n)}catch(err){const c=err&&err.code;if(!c)console.error(err);toast(c==='declined'?'PDF not saved.':c==='rate_limited'?'One moment, then try again.':c?'Saving files is not available here. Try the GitHub Pages version.':'Could not create the PDF.')}};
- $('copyRep').onclick=async()=>{const txt=[...$('report').querySelectorAll('tr:not(.mdet)')].map(r=>[...r.cells].map(c=>(c.querySelector('.goalin')?.value??c.textContent).trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Report copied. Paste it into a doc or sheet to print.')}catch(err){toast('Copy was blocked by the browser.')}};
+ $('pdfRep').onclick=()=>pdfClick(repKind(),$('rEmp')?.value);
+ $('copyRep').onclick=()=>copyReport($('report'));
  $('newMod').onclick=()=>{S.draft={id:null,name:'',cat:'Front of House',img:'',steps:[{t:'',blocks:[newBlock('text'),newBlock('video'),newBlock('quiz')]}]};save();go('module')};
  $('editMod').onclick=()=>{S.draft=JSON.parse(JSON.stringify(mod($('editSel').value)));save();go('module')};
  document.querySelector('.emptab').onclick=ev=>{const r=ev.target.closest('tr.erow');if(r){S.empSel=r.dataset.emp;save();go('employee')}};
@@ -970,8 +1003,10 @@ function employee(){
  <section class="panel"><h2>Training</h2>${asg.length||e.requested.length?`<div>${asg.map(id=>`<div class="certrow"><span class="chip" style="background:#fff;color:#111">${esc(mod(id).name)}</span><span class="when">${pctOf(e,id)}% complete</span>${reqIds().includes(id)?'<span class="reqtag">Required</span>':`<button class="x" data-unassign="${id}">Unassign</button>`}</div>`).join('')}
    ${e.requested.filter(id=>mod(id)&&!asg.includes(id)).map(id=>`<div class="certrow"><span class="chip" style="background:#fde3d3;color:#8a3d10">${esc(mod(id).name)}</span><span class="when">Requested by ${esc(e.first)}</span><button class="x" data-approve1="${id}">Approve</button></div>`).join('')}</div>`:'<p>No training in progress.</p>'}
   <form class="row" id="fA1" style="margin-top:16px"><label class="sr" for="a1">Module</label><select class="field" id="a1">${modOpts(canAssign)}</select><button class="btn acc" style="flex:0 0 auto" ${canAssign.length?'':'disabled'}>Assign</button></form></section>
+ ${VARIANT==='B'?`<section class="panel emprep"><div class="elhead"><h2>Training Report</h2>${repBtns('pdfEmp','copyEmp')}</div><div id="ereport">${empReportHTML(e)}</div></section>`:''}
  <section class="panel bar"><h2>Remove Employee</h2><div id="rmRow"><button class="x" id="rmEmp">Remove from crew</button></div></section>
  <button class="link" data-go="manager" style="justify-self:start;font-size:16px">← Back to Manager</button>`;
+ if($('pdfEmp')){$('pdfEmp').onclick=()=>pdfClick('emp',e.id);$('copyEmp').onclick=()=>copyReport($('ereport'))}
  $('fEmp').onsubmit=ev=>{ev.preventDefault();Object.assign(e,{first:$('eF').value.trim(),last:$('eL').value.trim(),email:$('eE').value.trim(),phone:$('eP').value.trim(),start:$('eS').value,title:$('eT').value,mgr:$('eM').checked});save();employee();if(e.id===S.user){if(!e.mgr){go('dashboard');toast('Manager access removed from your account.')}else render()}toast('Employee saved.')};
  document.querySelectorAll('[data-uncert]').forEach(b=>b.onclick=()=>{const id=b.dataset.uncert,row=b.closest('.certrow');
   row.innerHTML=`<div class="confirm"><span>Remove ${esc(e.first)}'s <b>${esc(mod(id).name)}</b> certification?</span><button class="btn acc" data-yes>Remove</button><button class="btn" data-no style="border:2px solid #272635">Cancel</button></div>`;
