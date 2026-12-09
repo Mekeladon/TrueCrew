@@ -3,6 +3,17 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.20 — 12/9/2026
+
+<img src="img/changelog/v1.20-before.jpg" width="240" alt="Before: variant B employee page in version 1.19"><br>
+*Before: Variant B employee page in version 1.19, with a separate Training box beside Certifications*
+
+### Variant B: assign training from the Training Report (App)
+- In variant B, the employee page no longer has a separate Training box.
+- The employee's Training Report has a new Action column instead: Assign for a position they have not started, Approve for one they requested, and Remove for training in progress. Required modules show Required, because they can't be removed. Finished positions show Certified.
+- The report updates right away after each action, and the page stays where it was. Certifications now uses the full width.
+- Copy and the PDF leave out the Action column. Variant A is unchanged.
+
 ## Version 1.19 — 12/9/2026
 
 <img src="img/changelog/v1.19-before.jpg" width="240" alt="Before: Reports in version 1.18"><br>

@@ -249,6 +249,13 @@ table.goalrep th,table.goalrep td{padding-left:8px;padding-right:8px}
 table.goalrep .cov small{min-width:44px}
 .legend .glg{width:3px;height:16px;background:#272635;border-radius:2px;vertical-align:-4px}
 .emplist .repwrap{margin-top:0}
+table.rep.emprept{min-width:640px}
+.emprept td.act,.emprept th.act{text-align:right}
+.emprept .qa{min-width:84px}
+.qa.rm{background:#fff;color:#8a3d10;border:2px solid #f0a878}.qa.rm:hover{background:#fff3ea}
+.pill.reqp{background:#272635;color:#fff}
+.actnote{font-size:13px;font-weight:700;color:#2e7d4f}
+html[data-variant=B] main[data-page=employee]>.certsec{grid-column:1/-1}
 .repbtns{display:flex;gap:10px;flex-wrap:wrap}.repbtns .btn{flex:0 0 auto}
 .vseg{display:flex;gap:6px;margin-left:auto}.vseg .btn{min-width:52px;border:2px solid var(--ink)}
 main[data-page=employee] .emprep .repwrap{margin-top:0}
@@ -394,6 +401,12 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/9/2026',version:'1.20',before:{img:'v1.20-before.jpg',caption:'Variant B employee page in version 1.19, with a separate Training box beside Certifications'},items:[
+  {title:'Variant B: assign training from the Training Report',where:'App',notes:[
+   'In variant B, the employee page no longer has a separate Training box.',
+   'The employee\'s Training Report has a new Action column instead: Assign for a position they have not started, Approve for one they requested, and Remove for training in progress. Required modules show Required, because they can\'t be removed. Finished positions show Certified.',
+   'The report updates right away after each action, and the page stays where it was. Certifications now uses the full width.',
+   'Copy and the PDF leave out the Action column. Variant A is unchanged.']}]},
  {date:'12/9/2026',version:'1.19',before:{img:'v1.19-before.jpg',caption:'Reports in version 1.18, with the Employee Training Report picked from the dropdown. Variant A keeps this'},items:[
   {title:'A/B test: variant A and variant B',where:'App',notes:[
    'Everything up to version 1.18 is now variant A. Each first-time visitor is randomly put in variant A or B, and their browser remembers it, so they see the same variant when they come back.',
@@ -797,11 +810,17 @@ function changelog(){
 }
 
 /* ---------- report helpers (both variants) ---------- */
-const empReportHTML=e=>`<div class="repwrap"><table class="rep"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:22%"><col style="width:28%"></colgroup>
-   <thead><tr><th scope="col">Module</th><th scope="col">Status</th><th scope="col">Certified</th><th scope="col">Progress</th></tr></thead><tbody>
-   ${grouped(S.modules).map(([c,ms])=>grpRow(c,4)+ms.map(m=>{const st=status(e,m.id),pc=pctOf(e,m.id);return`<tr><td><b>${esc(m.name)}</b></td><td><span class="pill ${st}">${STAT[st]}</span></td><td>${esc(e.certs[m.id]||'—')}</td><td><div class="meter"><span><i style="width:${pc}%"></i></span><b>${pc}%</b></div></td></tr>`}).join('')).join('')}</tbody></table></div>`;
+/* Action for one position on an employee: Assign (not started), Approve (requested), Remove (assigned), Required (can't be removed) */
+const empAction=(e,m)=>{const st=status(e,m.id),nm=esc(m.name),who=esc(full(e));
+ if(st==='tr')return'<span class="actnote">Certified</span>';
+ if(st==='rq')return`<button type="button" class="qa" data-eact="approve" data-mod="${m.id}" aria-label="Approve ${nm} for ${who}">Approve</button>`;
+ if(st==='no')return`<button type="button" class="qa" data-eact="assign" data-mod="${m.id}" aria-label="Assign ${nm} to ${who}">Assign</button>`;
+ return reqIds().includes(m.id)?'<span class="pill reqp" title="Required for everyone">Required</span>':`<button type="button" class="qa rm" data-eact="remove" data-mod="${m.id}" aria-label="Remove ${nm} training from ${who}">Remove</button>`};
+const empReportHTML=(e,act=false)=>`<div class="repwrap"><table class="rep${act?' emprept':''}"><colgroup>${act?'<col style="width:24%"><col style="width:17%"><col style="width:16%"><col style="width:25%"><col style="width:18%">':'<col style="width:28%"><col style="width:22%"><col style="width:22%"><col style="width:28%">'}</colgroup>
+   <thead><tr><th scope="col">Module</th><th scope="col">Status</th><th scope="col">Certified</th><th scope="col">Progress</th>${act?'<th scope="col" class="act">Action</th>':''}</tr></thead><tbody>
+   ${grouped(S.modules).map(([c,ms])=>grpRow(c,act?5:4)+ms.map(m=>{const st=status(e,m.id),pc=pctOf(e,m.id);return`<tr><td><b>${esc(m.name)}</b></td><td><span class="pill ${st}">${STAT[st]}</span></td><td>${esc(e.certs[m.id]||'—')}</td><td><div class="meter"><span><i style="width:${pc}%"></i></span><b>${pc}%</b></div></td>${act?`<td class="act">${empAction(e,m)}</td>`:''}</tr>`}).join('')).join('')}</tbody></table></div>`;
 const pdfClick=async(kind,eid)=>{try{const n=await downloadPDF(kind,eid);toast('Saved '+n)}catch(err){const c=err&&err.code;if(!c)console.error(err);toast(c==='declined'?'PDF not saved.':c==='rate_limited'?'One moment, then try again.':c?'Saving files is not available here. Try the GitHub Pages version.':'Could not create the PDF.')}};
-const copyReport=async el=>{const txt=[...el.querySelectorAll('tr:not(.mdet)')].map(r=>[...r.cells].map(c=>(c.querySelector('.goalin')?.value??c.textContent).trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Report copied. Paste it into a doc or sheet to print.')}catch(err){toast('Copy was blocked by the browser.')}};
+const copyReport=async el=>{const txt=[...el.querySelectorAll('tr:not(.mdet)')].map(r=>[...r.cells].filter(c=>!c.classList.contains('act')).map(c=>(c.querySelector('.goalin')?.value??c.textContent).trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Report copied. Paste it into a doc or sheet to print.')}catch(err){toast('Copy was blocked by the browser.')}};
 const repBtns=(pdf,copy)=>`<div class="repbtns"><button class="btn acc" id="${pdf}">Download PDF</button><button class="btn" id="${copy}">Copy</button></div>`;
 
 /* ---------- manager ---------- */
@@ -998,15 +1017,21 @@ function employee(){
    <label><span class="sr">Job title</span><select class="field" id="eT">${['Crew Member','Shift Lead','Manager','Assistant Manager','General Manager','Owner'].map(t=>`<option ${t===e.title?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <label class="check"><input type="checkbox" id="eM" ${e.mgr?'checked':''}> Manager access (can assign modules and manage crew)</label>
   <button class="btn acc" style="margin-top:10px">Save</button></form>
- <section class="panel"><h2>Certifications</h2><div id="certs">${e.trained.filter(id=>mod(id)).map(id=>`<div class="certrow" data-row="${id}"><span class="chip">${esc(mod(id).name)}</span><span class="when">Certified ${esc(e.certs[id]||'—')}</span><button class="x" data-uncert="${id}">Remove</button></div>`).join('')||'<p>No certifications yet.</p>'}</div>
-  <p class="note">Removing a certification takes the role away. The training can be reassigned below. Required modules are reassigned automatically.</p></section>
- <section class="panel"><h2>Training</h2>${asg.length||e.requested.length?`<div>${asg.map(id=>`<div class="certrow"><span class="chip" style="background:#fff;color:#111">${esc(mod(id).name)}</span><span class="when">${pctOf(e,id)}% complete</span>${reqIds().includes(id)?'<span class="reqtag">Required</span>':`<button class="x" data-unassign="${id}">Unassign</button>`}</div>`).join('')}
+ <section class="panel certsec"><h2>Certifications</h2><div id="certs">${e.trained.filter(id=>mod(id)).map(id=>`<div class="certrow" data-row="${id}"><span class="chip">${esc(mod(id).name)}</span><span class="when">Certified ${esc(e.certs[id]||'—')}</span><button class="x" data-uncert="${id}">Remove</button></div>`).join('')||'<p>No certifications yet.</p>'}</div>
+  <p class="note">Removing a certification takes the role away. The training can be reassigned ${VARIANT==='B'?'in the Training Report':'below'}. Required modules are reassigned automatically.</p></section>
+ ${VARIANT==='B'?'':`<section class="panel"><h2>Training</h2>${asg.length||e.requested.length?`<div>${asg.map(id=>`<div class="certrow"><span class="chip" style="background:#fff;color:#111">${esc(mod(id).name)}</span><span class="when">${pctOf(e,id)}% complete</span>${reqIds().includes(id)?'<span class="reqtag">Required</span>':`<button class="x" data-unassign="${id}">Unassign</button>`}</div>`).join('')}
    ${e.requested.filter(id=>mod(id)&&!asg.includes(id)).map(id=>`<div class="certrow"><span class="chip" style="background:#fde3d3;color:#8a3d10">${esc(mod(id).name)}</span><span class="when">Requested by ${esc(e.first)}</span><button class="x" data-approve1="${id}">Approve</button></div>`).join('')}</div>`:'<p>No training in progress.</p>'}
-  <form class="row" id="fA1" style="margin-top:16px"><label class="sr" for="a1">Module</label><select class="field" id="a1">${modOpts(canAssign)}</select><button class="btn acc" style="flex:0 0 auto" ${canAssign.length?'':'disabled'}>Assign</button></form></section>
- ${VARIANT==='B'?`<section class="panel emprep"><div class="elhead"><h2>Training Report</h2>${repBtns('pdfEmp','copyEmp')}</div><div id="ereport">${empReportHTML(e)}</div></section>`:''}
+  <form class="row" id="fA1" style="margin-top:16px"><label class="sr" for="a1">Module</label><select class="field" id="a1">${modOpts(canAssign)}</select><button class="btn acc" style="flex:0 0 auto" ${canAssign.length?'':'disabled'}>Assign</button></form></section>`}
+ ${VARIANT==='B'?`<section class="panel emprep"><div class="elhead"><h2>Training Report</h2>${repBtns('pdfEmp','copyEmp')}</div><div id="ereport">${empReportHTML(e,true)}</div><p class="note">Use the Action column to assign training, approve a request, or remove training that has not been finished. Required modules can't be removed.</p></section>`:''}
  <section class="panel bar"><h2>Remove Employee</h2><div id="rmRow"><button class="x" id="rmEmp">Remove from crew</button></div></section>
  <button class="link" data-go="manager" style="justify-self:start;font-size:16px">← Back to Manager</button>`;
- if($('pdfEmp')){$('pdfEmp').onclick=()=>pdfClick('emp',e.id);$('copyEmp').onclick=()=>copyReport($('ereport'))}
+ if($('pdfEmp')){$('pdfEmp').onclick=()=>pdfClick('emp',e.id);$('copyEmp').onclick=()=>copyReport($('ereport'));
+  $('ereport').onclick=ev=>{const b=ev.target.closest('[data-eact]');if(!b)return;const id=b.dataset.mod,a=b.dataset.eact,nm=mod(id).name;
+   if(a==='remove'){e.assigned=e.assigned.filter(x=>x!==id);delete e.prog[id]}
+   else{e.requested=e.requested.filter(x=>x!==id);if(!e.assigned.includes(id))e.assigned.push(id)}
+   save();const y=scrollY;employee();scrollTo(0,y);
+   const f=document.querySelector(`#ereport [data-mod="${id}"]`)||document.querySelector('#ereport');f.focus?.({preventScroll:true});
+   toast(a==='remove'?`${nm} training removed from ${e.first}.`:a==='approve'?`Approved ${nm} for ${e.first}.`:`${nm} assigned to ${e.first}.`)}}
  $('fEmp').onsubmit=ev=>{ev.preventDefault();Object.assign(e,{first:$('eF').value.trim(),last:$('eL').value.trim(),email:$('eE').value.trim(),phone:$('eP').value.trim(),start:$('eS').value,title:$('eT').value,mgr:$('eM').checked});save();employee();if(e.id===S.user){if(!e.mgr){go('dashboard');toast('Manager access removed from your account.')}else render()}toast('Employee saved.')};
  document.querySelectorAll('[data-uncert]').forEach(b=>b.onclick=()=>{const id=b.dataset.uncert,row=b.closest('.certrow');
   row.innerHTML=`<div class="confirm"><span>Remove ${esc(e.first)}'s <b>${esc(mod(id).name)}</b> certification?</span><button class="btn acc" data-yes>Remove</button><button class="btn" data-no style="border:2px solid #272635">Cancel</button></div>`;
@@ -1014,7 +1039,7 @@ function employee(){
   row.querySelector('[data-yes]').onclick=()=>{e.trained=e.trained.filter(x=>x!==id);delete e.certs[id];save();employee();toast(`${mod(id).name} certification removed.`)}});
  document.querySelectorAll('[data-unassign]').forEach(b=>b.onclick=()=>{const id=b.dataset.unassign;e.assigned=e.assigned.filter(x=>x!==id);delete e.prog[id];save();employee();toast(`${mod(id).name} unassigned.`)});
  document.querySelectorAll('[data-approve1]').forEach(b=>b.onclick=()=>{const id=b.dataset.approve1;e.requested=e.requested.filter(x=>x!==id);e.assigned.push(id);save();employee();toast(`Approved ${mod(id).name}.`)});
- $('fA1').onsubmit=ev=>{ev.preventDefault();const id=$('a1').value;if(!id)return;e.assigned.push(id);e.requested=e.requested.filter(x=>x!==id);save();employee();toast(`${mod(id).name} assigned to ${e.first}.`)};
+ if($('fA1'))$('fA1').onsubmit=ev=>{ev.preventDefault();const id=$('a1').value;if(!id)return;e.assigned.push(id);e.requested=e.requested.filter(x=>x!==id);save();employee();toast(`${mod(id).name} assigned to ${e.first}.`)};
  $('rmEmp').onclick=()=>{if(e.id===S.user){toast("You can't remove yourself while signed in.");return}
   $('rmRow').innerHTML=`<div class="confirm"><span>Remove ${esc(full(e))}?</span><button class="btn acc" id="rmYes">Remove</button><button class="btn" id="rmNo" style="border:2px solid #272635">Cancel</button></div>`;
   $('rmNo').onclick=employee;$('rmYes').onclick=()=>{S.emps=S.emps.filter(x=>x.id!==e.id);save();go('manager');toast(`${full(e)} removed from the crew.`)}};
