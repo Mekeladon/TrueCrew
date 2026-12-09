@@ -3,6 +3,15 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.22 — 12/9/2026
+
+<img src="img/changelog/v1.22-before.jpg" width="240" alt="Before: Jenna Cole's Employee Training Report in variant A, version 1.21"><br>
+*Before: Jenna Cole's Employee Training Report in variant A, version 1.21. Nothing on screen changes*
+
+### Clarity "completed" event (App)
+- Saving the PDF of Jenna Cole's Employee Training Report now also sends the Clarity event `completed`, with `clarity("event", "completed")`. The `print_report` event and the `print_report` and `time_to_complete` tags are still sent too.
+- As before, only the first save in each visit counts, in either variant.
+
 ## Version 1.21 — 12/9/2026
 
 <img src="img/changelog/v1.21-before.jpg" width="240" alt="Before: Jenna Cole's Employee Training Report in variant A"><br>

@@ -401,6 +401,10 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/9/2026',version:'1.22',before:{img:'v1.22-before.jpg',caption:'Jenna Cole\'s Employee Training Report in variant A, version 1.21. Nothing on screen changes'},items:[
+  {title:'Clarity "completed" event',where:'App',notes:[
+   'Saving the PDF of Jenna Cole\'s Employee Training Report now also sends the Clarity event completed, with clarity("event", "completed"). The print_report event and the print_report and time_to_complete tags are still sent too.',
+   'As before, only the first save in each visit counts, in either variant.']}]},
  {date:'12/9/2026',version:'1.21',before:{img:'v1.21-before.jpg',caption:'Jenna Cole\'s Employee Training Report in variant A, version 1.20. Nothing on screen changes'},items:[
   {title:'Clarity measures printing Jenna Cole\'s training report',where:'App',notes:[
    'When someone saves the PDF of Jenna Cole\'s Employee Training Report, the app tells Microsoft Clarity. It sends the event print_report, the tag print_report = completed, and the tag time_to_complete. It works in both variants: from the Reports dropdown in variant A, and from Jenna\'s employee page in variant B.',
@@ -829,7 +833,7 @@ const empReportHTML=(e,act=false)=>`<div class="repwrap"><table class="rep${act?
 let PRINT_DONE=false;
 const timeBucket=sec=>sec<10?'0-10s':sec<30?'10-30s':sec<60?'30-60s':sec<120?'60s+':'120s+';
 const trackJennaPrint=()=>{if(PRINT_DONE)return;PRINT_DONE=true;const sec=performance.now()/1000,bucket=timeBucket(sec);
- try{if(typeof window.clarity==='function'){window.clarity('event','print_report');window.clarity('set','print_report','completed');window.clarity('set','time_to_complete',bucket)}}catch(e){}};
+ try{if(typeof window.clarity==='function'){window.clarity('event','print_report');window.clarity('event','completed');window.clarity('set','print_report','completed');window.clarity('set','time_to_complete',bucket)}}catch(e){}};
 const pdfClick=async(kind,eid)=>{try{const n=await downloadPDF(kind,eid);toast('Saved '+n);if(kind==='emp'&&eid==='e4')trackJennaPrint()}catch(err){const c=err&&err.code;if(!c)console.error(err);toast(c==='declined'?'PDF not saved.':c==='rate_limited'?'One moment, then try again.':c?'Saving files is not available here. Try the GitHub Pages version.':'Could not create the PDF.')}};
 const copyReport=async el=>{const txt=[...el.querySelectorAll('tr:not(.mdet)')].map(r=>[...r.cells].filter(c=>!c.classList.contains('act')).map(c=>(c.querySelector('.goalin')?.value??c.textContent).trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Report copied. Paste it into a doc or sheet to print.')}catch(err){toast('Copy was blocked by the browser.')}};
 const repBtns=(pdf,copy)=>`<div class="repbtns"><button class="btn acc" id="${pdf}">Download PDF</button><button class="btn" id="${copy}">Copy</button></div>`;
