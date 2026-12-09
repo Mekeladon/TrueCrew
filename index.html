@@ -401,6 +401,11 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/9/2026',version:'1.23',before:{img:'v1.23-before.jpg',caption:'Settings in version 1.22 on GitHub Pages, with no A/B switch for regular visitors'},items:[
+  {title:'A/B switch on GitHub Pages too',where:'App',notes:[
+   'Settings → Demo Tools now always has the A/B variant switch, including on the GitHub Pages site. Before, it only showed inside Claude or when previewing with ?variant=.',
+   'Switching keeps the new variant on that device, unless it is a ?variant= preview, and tells Clarity the new variant.',
+   'Switching also tags the visit variant_switched = yes in Clarity. These visitors didn\'t stay in the variant they were randomly given, so you can filter them out of the A/B comparison.']}]},
  {date:'12/9/2026',version:'1.22',before:{img:'v1.22-before.jpg',caption:'Jenna Cole\'s Employee Training Report in variant A, version 1.21. Nothing on screen changes'},items:[
   {title:'Clarity "completed" event',where:'App',notes:[
    'Saving the PDF of Jenna Cole\'s Employee Training Report now also sends the Clarity event completed, with clarity("event", "completed"). The print_report event and the print_report and time_to_complete tags are still sent too.',
@@ -801,11 +806,11 @@ function settings(){
   <button class="btn acc">Save Profile</button></form>
  <section class="card"><h2>Change Log</h2><div class="lnk"><p>Every change made to these wireframes through Claude, newest first. Latest: version ${esc(CHANGELOG[0].version)}, ${esc(CHANGELOG[0].date)}.</p><button class="btn acc" data-go="changelog">View Change Log</button></div></section>
  <section class="card"><h2>Demo Tools</h2><div class="row"><label class="sr" for="sw">View as</label><select class="field" id="sw">${S.emps.map(x=>`<option value="${x.id}" ${x.id===e.id?'selected':''}>View as ${esc(full(x))}</option>`).join('')}</select><button class="btn dark" id="swBtn">Switch</button></div>
-  ${window.claude||VPREVIEW?`<div class="row" style="margin-top:14px"><span><b>A/B variant</b><br><small>Now showing variant ${VARIANT}${VPREVIEW?' (preview from the address)':''}. Only shown inside Claude or when previewing.</small></span><div class="vseg" role="group" aria-label="Variant">${['A','B'].map(v=>`<button type="button" class="btn ${v===VARIANT?'dark':''}" data-setvariant="${v}" aria-pressed="${v===VARIANT}">${v}</button>`).join('')}</div></div>`:''}
+  <div class="row" style="margin-top:14px"><span><b>A/B variant</b><br><small>Now showing variant ${VARIANT}${VPREVIEW?' (preview from the address)':''}. Switching keeps the new variant on this device.</small></span><div class="vseg" role="group" aria-label="Variant">${['A','B'].map(v=>`<button type="button" class="btn ${v===VARIANT?'dark':''}" data-setvariant="${v}" aria-pressed="${v===VARIANT}">${v}</button>`).join('')}</div></div>
   <div class="row" style="margin-top:14px" id="resetRow"><button class="btn" id="reset" style="border:2px solid var(--ink);background:none;color:var(--ink)">Reset demo data</button></div></section>`;
  document.querySelectorAll('input[name=theme]').forEach(r=>r.onchange=()=>{setPref(r.value);toast(r.value==='auto'?'Theme now matches your device.':`${r.value[0].toUpperCase()+r.value.slice(1)} mode on.`)});
  $('fProf').onsubmit=ev=>{ev.preventDefault();e.first=$('sF').value.trim();e.last=$('sL').value.trim();e.email=$('sE').value.trim();save();render();toast('Profile saved.')};
- document.querySelectorAll('[data-setvariant]').forEach(b=>b.onclick=()=>{VARIANT=b.dataset.setvariant;if(!VPREVIEW){try{localStorage.setItem('tc-variant',VARIANT)}catch(e){}}root.dataset.variant=VARIANT;tellClarity();settings();toast('Now showing variant '+VARIANT+'.')});
+ document.querySelectorAll('[data-setvariant]').forEach(b=>b.onclick=()=>{if(b.dataset.setvariant===VARIANT)return;VARIANT=b.dataset.setvariant;if(!VPREVIEW){try{localStorage.setItem('tc-variant',VARIANT)}catch(e){}}root.dataset.variant=VARIANT;tellClarity();try{if(typeof window.clarity==='function')window.clarity('set','variant_switched','yes')}catch(e){}settings();toast('Now showing variant '+VARIANT+'.')});
  $('swBtn').onclick=()=>{S.user=$('sw').value;save();go('dashboard');toast('Now viewing as '+me().first)};
  $('reset').onclick=()=>{$('resetRow').innerHTML=`<div class="confirm" style="border:2px solid var(--ink)"><span>Reset all crew, modules and progress?</span><button class="btn acc" id="rYes">Reset</button><button class="btn" id="rNo" style="border:2px solid #272635">Cancel</button></div>`;
   $('rYes').onclick=()=>{S=seed();S.user='e1';save();go('dashboard');toast('Demo data reset.')};$('rNo').onclick=settings};

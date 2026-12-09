@@ -3,6 +3,16 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.23 — 12/9/2026
+
+<img src="img/changelog/v1.23-before.jpg" width="240" alt="Before: Settings in version 1.22 on GitHub Pages"><br>
+*Before: Settings in version 1.22 on GitHub Pages, with no A/B switch for regular visitors*
+
+### A/B switch on GitHub Pages too (App)
+- Settings → Demo Tools now always has the A/B variant switch, including on the GitHub Pages site. Before, it only showed inside Claude or when previewing with `?variant=`.
+- Switching keeps the new variant on that device, unless it is a `?variant=` preview, and tells Clarity the new variant.
+- Switching also tags the visit `variant_switched = yes` in Clarity. These visitors didn't stay in the variant they were randomly given, so you can filter them out of the A/B comparison.
+
 ## Version 1.22 — 12/9/2026
 
 <img src="img/changelog/v1.22-before.jpg" width="240" alt="Before: Jenna Cole's Employee Training Report in variant A, version 1.21"><br>
