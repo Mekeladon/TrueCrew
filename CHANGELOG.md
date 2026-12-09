@@ -3,6 +3,21 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.17 — 12/9/2026
+
+<img src="img/changelog/v1.17-before.jpg" width="240" alt="Before: Manager tools in version 1.16"><br>
+*Before: Manager tools in version 1.16: Manage Employee was a dropdown, and the side-by-side boxes did not line up*
+
+### Manage Employees lists everyone (App)
+- On the Manager page, Manage Employees is now a table of every employee instead of a dropdown, with columns for role (Manager or Crew Member), phone number, email and start date. Each name also shows the person's job title.
+- Click a row, or its Manage button, to open that employee's page. A search box filters by name, role, phone or email.
+- Employees now have a phone number and start date. They can be set in Add Employee and changed on the employee page, and the Employee Training Report PDF includes them. The sample crew has made-up 555 numbers and start dates, and people who sign up get today as their start date.
+
+### Side-by-side boxes line up (App)
+- When boxes sit next to each other on wider screens, their contents now start at the top and line up across the row. Before, some boxes centered their contents vertically.
+- Those boxes have less padding at the top and bottom. Create Module and Edit Module have their arrow buttons level with the heading.
+- Manage Employees and Announcements now use the full width.
+
 ## Version 1.16 — 12/8/2026
 
 <img src="img/changelog/v1.16-before.jpg" width="240" alt="Before: dashboard in version 1.15"><br>

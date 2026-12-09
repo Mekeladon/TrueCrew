@@ -85,11 +85,14 @@ main[data-page=learn],main[data-page=module]{max-width:1040px}main[data-page=cer
  main[data-page=dashboard]>:first-child,main[data-page=manager]>:first-child,main[data-page=employee]>:first-child,main[data-page=employee]>.bar,main[data-page=employee]>.link{grid-column:1/-1}
  main[data-page=dashboard]>*,main[data-page=manager]>*,main[data-page=employee]>*,main[data-page=account-settings]>*{align-self:stretch}
  main[data-page=employee]>.link{justify-self:start;align-self:start}
- .mbar{align-content:center}
- main[data-page=manager] .mbar{grid-template-columns:minmax(0,1fr) 48px;row-gap:12px}
- main[data-page=manager] .mbar h2{grid-column:1;grid-row:1}
- main[data-page=manager] .mbar .field{grid-column:1;grid-row:2;max-width:320px}
- main[data-page=manager] .mbar .arrowbtn{grid-column:2;grid-row:1/span 2}
+ main{gap:24px}
+ :is(main[data-page=dashboard],main[data-page=manager],main[data-page=employee],main[data-page=account-settings])>:not(.link){padding-top:22px;padding-bottom:24px;align-content:start}
+ main[data-page=manager]>.emplist,main[data-page=manager]>#fAnn{grid-column:1/-1}
+ main .card h2,main .panel h2{margin-bottom:14px}
+ main[data-page=manager] .mbar{grid-template-columns:minmax(0,1fr) 48px;align-items:center;row-gap:12px}
+ main[data-page=manager] .mbar h2{grid-column:1;grid-row:1;margin:0}
+ main[data-page=manager] .mbar .field{grid-column:1/-1;grid-row:2;max-width:none}
+ main[data-page=manager] .mbar .arrowbtn{grid-column:2;grid-row:1}
 }
 /* tablets in portrait: two columns for the short settings cards */
 @media(min-width:760px) and (max-width:999.98px){main[data-page=account-settings]{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -189,7 +192,7 @@ details.ackd{margin-top:6px;font-size:14px}details.ackd summary{cursor:pointer;f
 @media(max-width:520px){.cert{grid-template-columns:1fr}}
 
 /* manager */
-.repwrap{overflow-x:auto;margin-top:18px}
+.repwrap{position:relative;overflow-x:auto;margin-top:18px}
 table.rep{width:100%;min-width:520px;border-collapse:collapse;table-layout:fixed;background:#fff;color:#111;font-size:14px}
 .rep th,.rep td{padding:10px 12px;border-bottom:1px solid #e1e1e6;vertical-align:middle}
 .rep th{background:#272635;color:#fff;font-weight:800;text-align:left}
@@ -245,6 +248,18 @@ table.goalrep{min-width:560px}
 table.goalrep th,table.goalrep td{padding-left:8px;padding-right:8px}
 table.goalrep .cov small{min-width:44px}
 .legend .glg{width:3px;height:16px;background:#272635;border-radius:2px;vertical-align:-4px}
+.emplist .repwrap{margin-top:0}
+.elhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:14px}
+.elhead h2{margin:0}.elhead .field{margin:0;width:min(100%,320px)}
+table.emptab{min-width:680px}
+.emptab tr.erow{cursor:pointer}.emptab tr.erow:hover td{background:#eaf1f8}
+.ename2{display:flex;align-items:center;gap:10px}.ename2 b{display:block;line-height:1.2}.ename2 small{display:block;color:#5d5c6e;font-weight:600;font-size:12px}
+.eav{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;display:block}.eav img,.eav svg{width:32px;height:32px;object-fit:cover;display:block}
+.emptab .pill{white-space:nowrap}.pill.mg{background:#005696;color:#fff}.pill.cm{background:#ececf0;color:#272635}
+.nowrap{white-space:nowrap}.ebreak{overflow-wrap:anywhere}
+.emptab .x.emgo{border:2px solid #005696;color:#005696;background:#fff;min-height:34px;padding:2px 12px}.emptab .x.emgo:hover{background:#005696;color:#fff}
+.enone td{text-align:center;color:#555;font-style:italic}
+.dfield{position:relative;display:block}.dfield span{position:absolute;left:12px;top:3px;font-size:11px;font-weight:800;color:#555;pointer-events:none}.dfield input{padding-top:16px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:12px}
 .legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:3px}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:12px}
@@ -318,6 +333,8 @@ const root=document.documentElement;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmtD=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?`${+m[2]}/${+m[3]}/${m[1]}`:''};
 
 /* ---------- theme ---------- */
 const mq=matchMedia('(prefers-color-scheme: dark)');
@@ -343,6 +360,15 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/9/2026',version:'1.17',before:{img:'v1.17-before.jpg',caption:'Manager tools in version 1.16: Manage Employee was a dropdown, and the side-by-side boxes did not line up'},items:[
+  {title:'Manage Employees lists everyone',where:'App',notes:[
+   'On the Manager page, Manage Employees is now a table of every employee instead of a dropdown, with columns for role (Manager or Crew Member), phone number, email and start date. Each name also shows the person\'s job title.',
+   'Click a row, or its Manage button, to open that employee\'s page. A search box filters by name, role, phone or email.',
+   'Employees now have a phone number and start date. They can be set in Add Employee and changed on the employee page, and the Employee Training Report PDF includes them. The sample crew has made-up 555 numbers and start dates, and people who sign up get today as their start date.']},
+  {title:'Side-by-side boxes line up',where:'App',notes:[
+   'When boxes sit next to each other on wider screens, their contents now start at the top and line up across the row. Before, some boxes centered their contents vertically.',
+   'Those boxes have less padding at the top and bottom. Create Module and Edit Module have their arrow buttons level with the heading.',
+   'Manage Employees and Announcements now use the full width.']}]},
  {date:'12/8/2026',version:'1.16',before:{img:'v1.16-before.jpg',caption:'Dashboard in version 1.15. Clarity does not change how any screen looks'},items:[
   {title:'Microsoft Clarity added',where:'App',notes:[
    'The Microsoft Clarity tracking code (project zpy9ootfun) is now on the page, so Clarity can record visits, heatmaps and session replays.',
@@ -489,20 +515,21 @@ const seed=()=>({
   {"id":"safety","goal":8,"required":true,"name":"Food Safety","cat":"General","img":"pos/safety.svg","steps":[{"t":"Handwashing","img":"pos/safety.svg","blocks":[{"type":"text","title":"Clean hands save lives","body":"Handwashing is the most important food safety habit at every station.\n\n- Wash for at least 20 seconds with soap and warm water\n- Wash when you start a shift, after the restroom, after touching raw meat, trash, your face or phone, and before putting on new gloves\n- Use the handwashing sink only, never a food prep sink\n- Gloves do not replace handwashing. Change them when they tear or you switch tasks"},{"type":"video","poster":"pos/safety.svg","file":""},{"type":"quiz","title":"","questions":[{"q":"How long should you wash your hands?","opts":["5 seconds","At least 20 seconds","Only a quick rinse","2 minutes"],"a":1},{"q":"When do you change gloves?","opts":["Once a shift","When they tear or you switch tasks","Never","Only after lunch"],"a":1}]}]},{"t":"Time & Temperature","img":"pos/safety.svg","blocks":[{"type":"text","title":"Stay out of the danger zone","body":"Germs grow fastest between 41°F and 135°F, the temperature danger zone.\n\n- Keep cold food at 41°F or colder\n- Keep hot food at 135°F or hotter\n- Cook ground beef to at least 155°F inside, and poultry to 165°F\n- Check temperatures with a clean, calibrated thermometer and write them on the log"},{"type":"quiz","title":"","questions":[{"q":"What is the temperature danger zone?","opts":["0°F to 32°F","41°F to 135°F","135°F to 165°F","165°F to 200°F"],"a":1},{"q":"Cold food must be kept at…","opts":["41°F or colder","50°F or colder","60°F or colder","Room temperature"],"a":0}]}]},{"t":"Allergens & Cross-Contact","img":"pos/safety.svg","blocks":[{"type":"text","title":"Take every allergy seriously","body":"A small amount of an allergen can make a guest very sick.\n\n- Tell a manager whenever a guest mentions an allergy\n- Wash your hands and change gloves before making an allergy order\n- Use clean tools and surfaces, and keep the order separate\n- Never guess about ingredients. Check the allergen guide or ask a manager"},{"type":"quiz","title":"","questions":[{"q":"A guest mentions a food allergy. What do you do first?","opts":["Ignore it","Tell a manager","Guess what is safe","Ask them to order something else"],"a":1},{"q":"Before making an allergy order, you should…","opts":["Wash your hands and change gloves","Work faster","Use the same tools","Skip the label"],"a":0}]}]}]},
   {"id":"manager","goal":2,"name":"Manager","cat":"General","img":"pos/manager.svg","steps":[{"t":"Running a Shift","img":"pos/manager.svg","blocks":[{"type":"text","title":"Set the crew up to win","body":"A good shift starts before the first guest walks in.\n\n- Check the schedule and place each crew member on a station they are trained on\n- Walk the restaurant: stock, temperatures, cleanliness and equipment\n- Hold a quick pre-shift huddle with the Flavor of the Day, goals and any changes\n- Plan breaks so every station stays covered"},{"type":"video","poster":"pos/manager.svg","file":""},{"type":"quiz","title":"","questions":[{"q":"Where should you place crew members?","opts":["Anywhere","On stations they are trained on","Only on Dishes","Wherever they ask"],"a":1},{"q":"What belongs in a pre-shift huddle?","opts":["The Flavor of the Day, goals and changes","Nothing","Only complaints","Next month's schedule"],"a":0}]}]},{"t":"Training with TrueCrew","img":"pos/manager.svg","blocks":[{"type":"text","title":"Grow your crew","body":"TrueCrew shows who can work each station and who is still learning.\n\n- Use the Overall Training Report to see who is trained, in training or not started for each position\n- Assign or approve training right from the report drop-down\n- Check in with crew in training, and pair them with a trained crew member on shift\n- Celebrate new certifications at the next huddle"},{"type":"quiz","title":"","questions":[{"q":"Where can you see who is trained on each position?","opts":["The Overall Training Report","The menu board","The drive thru screen","Nowhere"],"a":0},{"q":"A crew member requested training. How can you approve it fastest?","opts":["Approve it from the report drop-down","Wait a month","Tell them to ask again","Delete the request"],"a":0}]}]},{"t":"Guest Recovery","img":"pos/manager.svg","blocks":[{"type":"text","title":"Turn a problem around","body":"When something goes wrong, the way you fix it is what the guest remembers.\n\n- Listen to the whole concern without interrupting\n- Apologize and thank the guest for telling you\n- Fix it quickly: remake the item or offer what your store allows\n- Follow up with the crew so it does not happen again"},{"type":"quiz","title":"","questions":[{"q":"What is the first step when a guest has a concern?","opts":["Explain why it is not your fault","Listen to the whole concern","Offer a coupon right away","Walk away"],"a":1},{"q":"After fixing the problem, you should…","opts":["Forget about it","Follow up with the crew","Blame the guest","Post about it online"],"a":1}]}]}]}],
  emps:[
-  {id:'e1',first:'Andrew',last:'Mills',email:'andrew@example.com',title:'Crew Member',mgr:true,photo:'avatar',trained:['drive','dishes'],certs:{drive:'9/14/2026',dishes:'10/2/2026'},assigned:['cashier'],requested:['fryers'],prog:{cashier:{step:0,part:0,watch:.72}}},
-  {id:'e2',first:'Priya',last:'Shah',email:'priya@example.com',title:'Shift Lead',mgr:false,trained:['cashier','drive','set','digital'],certs:{cashier:'6/3/2026',drive:'6/20/2026',set:'7/11/2026',digital:'8/1/2026'},assigned:['grill'],requested:[],prog:{grill:{step:1,part:0,watch:0}}},
-  {id:'e3',first:'Luis',last:'Ortega',email:'luis@example.com',title:'Crew Member',mgr:false,trained:['dishes'],certs:{dishes:'11/2/2026'},assigned:['fryers'],requested:['grill'],prog:{fryers:{step:0,part:0,watch:.5}}},
-  {id:'e4',first:'Jenna',last:'Cole',email:'jenna@example.com',title:'Crew Member',mgr:false,trained:['cashier','dishes','fryers','grill'],certs:{cashier:'3/9/2026',dishes:'3/1/2026',fryers:'4/18/2026',grill:'5/22/2026'},assigned:[],requested:[],prog:{}},
-  {id:'p1',first:'Chad',last:'Doe',email:'chad@example.com',title:'Owner',mgr:true,persona:true,trained:['handbook','safety','manager'],certs:{handbook:'1/10/2026',safety:'1/15/2026',manager:'1/22/2026'},assigned:[],requested:[],prog:{}},
-  {id:'p2',first:'Gavin',last:'Custard',email:'gavin@example.com',title:'Manager',mgr:true,persona:true,trained:['cashier','set','drive','runner','custard','digital','dishes','fryers','buns','grill','middle','handbook','safety','manager'],certs:{handbook:'6/5/2023',cashier:'6/14/2023',set:'7/2/2023',drive:'8/20/2023',runner:'6/20/2023',custard:'9/9/2023',digital:'3/4/2024',dishes:'6/10/2023',fryers:'1/12/2024',buns:'2/2/2024',grill:'11/18/2024',middle:'5/6/2024',safety:'5/30/2025',manager:'6/15/2025'},assigned:[],requested:[],prog:{}},
-  {id:'p3',first:'Emanon',last:'Butter',email:'emanon@example.com',title:'Crew Member',mgr:false,persona:true,trained:['cashier'],certs:{cashier:'10/12/2026'},assigned:['custard'],requested:['drive'],prog:{custard:{step:0,part:1,watch:.4}}},
-  {id:'p4',first:'Burger',last:'Wright',email:'burger@example.com',title:'Crew Member',mgr:false,persona:true,trained:['dishes','fryers','buns','grill','middle'],certs:{dishes:'2/3/2025',fryers:'4/11/2025',buns:'6/1/2025',grill:'10/20/2025',middle:'3/14/2026'},assigned:['safety'],requested:['prep'],prog:{}}],
+  {id:'e1',first:'Andrew',last:'Mills',email:'andrew@example.com',phone:'(608) 555-0101',start:'2025-03-02',title:'Crew Member',mgr:true,photo:'avatar',trained:['drive','dishes'],certs:{drive:'9/14/2026',dishes:'10/2/2026'},assigned:['cashier'],requested:['fryers'],prog:{cashier:{step:0,part:0,watch:.72}}},
+  {id:'e2',first:'Priya',last:'Shah',email:'priya@example.com',phone:'(608) 555-0102',start:'2024-05-10',title:'Shift Lead',mgr:false,trained:['cashier','drive','set','digital'],certs:{cashier:'6/3/2026',drive:'6/20/2026',set:'7/11/2026',digital:'8/1/2026'},assigned:['grill'],requested:[],prog:{grill:{step:1,part:0,watch:0}}},
+  {id:'e3',first:'Luis',last:'Ortega',email:'luis@example.com',phone:'(608) 555-0103',start:'2026-08-18',title:'Crew Member',mgr:false,trained:['dishes'],certs:{dishes:'11/2/2026'},assigned:['fryers'],requested:['grill'],prog:{fryers:{step:0,part:0,watch:.5}}},
+  {id:'e4',first:'Jenna',last:'Cole',email:'jenna@example.com',phone:'(608) 555-0104',start:'2026-01-05',title:'Crew Member',mgr:false,trained:['cashier','dishes','fryers','grill'],certs:{cashier:'3/9/2026',dishes:'3/1/2026',fryers:'4/18/2026',grill:'5/22/2026'},assigned:[],requested:[],prog:{}},
+  {id:'p1',first:'Chad',last:'Doe',email:'chad@example.com',phone:'(608) 555-0105',start:'2026-01-05',title:'Owner',mgr:true,persona:true,trained:['handbook','safety','manager'],certs:{handbook:'1/10/2026',safety:'1/15/2026',manager:'1/22/2026'},assigned:[],requested:[],prog:{}},
+  {id:'p2',first:'Gavin',last:'Custard',email:'gavin@example.com',phone:'(608) 555-0106',start:'2023-06-01',title:'Manager',mgr:true,persona:true,trained:['cashier','set','drive','runner','custard','digital','dishes','fryers','buns','grill','middle','handbook','safety','manager'],certs:{handbook:'6/5/2023',cashier:'6/14/2023',set:'7/2/2023',drive:'8/20/2023',runner:'6/20/2023',custard:'9/9/2023',digital:'3/4/2024',dishes:'6/10/2023',fryers:'1/12/2024',buns:'2/2/2024',grill:'11/18/2024',middle:'5/6/2024',safety:'5/30/2025',manager:'6/15/2025'},assigned:[],requested:[],prog:{}},
+  {id:'p3',first:'Emanon',last:'Butter',email:'emanon@example.com',phone:'(608) 555-0107',start:'2026-10-01',title:'Crew Member',mgr:false,persona:true,trained:['cashier'],certs:{cashier:'10/12/2026'},assigned:['custard'],requested:['drive'],prog:{custard:{step:0,part:1,watch:.4}}},
+  {id:'p4',first:'Burger',last:'Wright',email:'burger@example.com',phone:'(608) 555-0108',start:'2025-01-20',title:'Crew Member',mgr:false,persona:true,trained:['dishes','fryers','buns','grill','middle'],certs:{dishes:'2/3/2025',fryers:'4/11/2025',buns:'6/1/2025',grill:'10/20/2025',middle:'3/14/2026'},assigned:['safety'],requested:['prep'],prog:{}}],
  ann:[{text:'Stop taste testing the custard, it tastes the same as yesterday.',by:'Gavin',byId:'p2',date:'11/22/2026',acks:{p2:'11/22/2026',p1:'11/22/2026',e2:'11/23/2026',e4:'11/23/2026',p4:'11/24/2026'}}]});
 let S=null;try{S=JSON.parse(localStorage.getItem('truecrew4'))}catch(e){}
 if(!S||!S.modules)S=seed();
 if(!S.v6){const SM=seed().modules,had=Object.fromEntries(S.modules.map(m=>[m.id,m]));
  S.modules=[...SM.map(m=>m.id==='cashier'&&had.cashier?had.cashier:m),...S.modules.filter(m=>!SM.some(x=>x.id===m.id))];
  S.v6=S.v7=true;try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}}
+if(!S.v12){const SI={"e1": {"phone": "(608) 555-0101", "start": "2025-03-02"}, "e2": {"phone": "(608) 555-0102", "start": "2024-05-10"}, "e3": {"phone": "(608) 555-0103", "start": "2026-08-18"}, "e4": {"phone": "(608) 555-0104", "start": "2026-01-05"}, "p1": {"phone": "(608) 555-0105", "start": "2026-01-05"}, "p2": {"phone": "(608) 555-0106", "start": "2023-06-01"}, "p3": {"phone": "(608) 555-0107", "start": "2026-10-01"}, "p4": {"phone": "(608) 555-0108", "start": "2025-01-20"}};S.emps.forEach(e=>{if(e.phone===undefined)e.phone=SI[e.id]?.phone||'';if(e.start===undefined)e.start=SI[e.id]?.start||''});S.v12=true;try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}}
 if(!S.v11){const GOAL0={"cashier": 5, "set": 4, "drive": 4, "runner": 3, "custard": 4, "digital": 3, "dishes": 5, "fryers": 4, "buns": 3, "grill": 3, "middle": 3, "prep": 3, "handbook": 8, "safety": 8, "manager": 2};S.modules.forEach(m=>{if(m.required===undefined&&['handbook','safety'].includes(m.id))m.required=true;if(m.goal===undefined&&GOAL0[m.id]!=null)m.goal=GOAL0[m.id]});S.v11=true;try{localStorage.setItem('truecrew4',JSON.stringify(S))}catch(e){}}
 if(!S.v9){const SD=seed();if(!S.modules.some(m=>m.id==='handbook')){const at=S.modules.findIndex(m=>m.id==='safety');S.modules.splice(at<0?S.modules.length:at,0,SD.modules.find(m=>m.id==='handbook'))}
  S.ann.forEach(a=>{if(!a.acks)a.acks={};const sa=SD.ann.find(x=>x.text===a.text);if(sa&&!Object.keys(a.acks).length){a.acks={...sa.acks};a.byId=a.byId||sa.byId}});
@@ -593,7 +620,7 @@ function login(){
  $('forgot').onclick=()=>{$('inMsg').textContent='A reset link would be emailed to the address on file for this username.'};
  $('regBiz').onclick=()=>{$('upMsg').textContent='Business registration: the owner sets up the franchise and gets a business code to share with crew.'};
  $('fUp').onsubmit=e=>{e.preventDefault();if($('b2').value.trim().toUpperCase()!=='CULV-1024'){$('upMsg').textContent='That business code was not found. Try CULV-1024.';return}
-  const u=$('u2').value.trim(),id='e'+Date.now();S.emps.push({id,first:u.charAt(0).toUpperCase()+u.slice(1),last:'',email:'',title:'Crew Member',mgr:false,trained:[],certs:{},assigned:[...reqIds(),'cashier'],requested:[],prog:{}});S.user=id;save();go('dashboard');toast(`Account created. Start with ${[...reqIds(),'cashier'].map(x=>mod(x)?.name).filter(Boolean).join(', ')}.`)};
+  const u=$('u2').value.trim(),id='e'+Date.now();S.emps.push({id,first:u.charAt(0).toUpperCase()+u.slice(1),last:'',email:'',phone:'',start:todayISO(),title:'Crew Member',mgr:false,trained:[],certs:{},assigned:[...reqIds(),'cashier'],requested:[],prog:{}});S.user=id;save();go('dashboard');toast(`Account created. Start with ${[...reqIds(),'cashier'].map(x=>mod(x)?.name).filter(Boolean).join(', ')}.`)};
 }
 
 /* ---------- crew pages ---------- */
@@ -727,17 +754,23 @@ function manager(){
   <label class="sr" for="rType">Report type</label><select class="field" id="rType" style="flex:1 1 250px"><option value="all">Overall Training Report</option><option value="emp">Employee Training Report</option></select>
   <label class="sr" for="rEmp">Employee</label><select class="field" id="rEmp" hidden>${opts(S.emps,e=>`<option value="${e.id}">${esc(full(e))}</option>`)}</select>
   <button class="btn acc" id="pdfRep" style="flex:0 0 auto">Download PDF</button><button class="btn" id="copyRep" style="flex:0 0 auto">Copy</button></div><div id="report"></div></section>
+ <section class="panel emplist"><div class="elhead"><h2>Manage Employees</h2><label class="sr" for="empQ">Search employees</label><input class="field" id="empQ" type="search" placeholder="Search name, role, phone or email" autocomplete="off"></div>
+  <div class="repwrap"><table class="rep emptab"><colgroup><col style="width:25%"><col style="width:14%"><col style="width:15%"><col style="width:23%"><col style="width:11%"><col style="width:12%"></colgroup>
+   <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Start date</th><th scope="col"><span class="sr">Manage</span></th></tr></thead>
+   <tbody>${S.emps.slice().sort((a,b)=>full(a).localeCompare(full(b))).map(e=>`<tr class="erow" data-emp="${e.id}"><td><div class="ename2"><span class="eav">${face(e).replace('<svg','<svg width="32" height="32"')}</span><span><b>${esc(full(e))}</b><small>${esc(e.title||'')}</small></span></div></td><td><span class="pill ${e.mgr?'mg':'cm'}">${e.mgr?'Manager':'Crew Member'}</span></td><td class="nowrap">${esc(e.phone||'—')}</td><td class="ebreak">${esc(e.email||'—')}</td><td class="nowrap">${esc(fmtD(e.start)||'—')}</td><td class="c"><button type="button" class="x sm emgo" data-mgemp2="${e.id}" aria-label="Manage ${esc(full(e))}">Manage</button></td></tr>`).join('')}
+   <tr class="enone" hidden><td colspan="6">No employees match your search.</td></tr></tbody></table></div>
+  <p class="note">Click an employee to edit their details, training and certifications. ${S.emps.length} employees.</p></section>
  <section class="panel mbar"><h2>Create Module</h2><button class="arrowbtn" id="newMod" aria-label="Create module">${ARROW}</button></section>
  <section class="panel mbar"><h2>Edit Module</h2><label class="sr" for="editSel">Module to edit</label><select class="field" id="editSel">${modOpts(S.modules)}</select><button class="arrowbtn" id="editMod" aria-label="Edit selected module">${ARROW}</button></section>
- <section class="panel mbar"><h2>Manage Employee</h2><label class="sr" for="empSel">Employee to manage</label><select class="field" id="empSel">${opts(S.emps,e=>`<option value="${e.id}">${esc(full(e))}</option>`)}</select><button class="arrowbtn" id="mgEmp" aria-label="Manage selected employee">${ARROW}</button></section>
  <form class="panel" id="fAssign"><h2>Assign Module</h2><div class="row">
   <label class="sr" for="aEmp">Employee</label><select class="field" id="aEmp">${opts(S.emps,e=>`<option value="${e.id}">${esc(full(e))}</option>`)}</select>
   <label class="sr" for="aMod">Module</label><select class="field" id="aMod">${modOpts(S.modules)}</select>
   <button class="btn acc" style="flex:0 0 auto">Assign</button></div>
   ${reqs.length?`<p class="note" style="margin-top:16px"><b>Requests waiting:</b></p><div class="row" style="margin-top:6px">${reqs.map(({e,r})=>`<button type="button" class="btn" data-approve="${e.id}|${r}" style="min-height:40px;padding:6px 14px">Approve ${esc(e.first)} → ${esc(mod(r).name)}</button>`).join('')}</div>`:''}</form>
  <form class="panel" id="fAdd"><h2>Add Employee</h2>
-  <div class="grid2" style="gap:0 14px"><input class="field" id="nF" placeholder="First Name" required aria-label="First name"><input class="field" id="nL" placeholder="Last Name" aria-label="Last name">
-  <input class="field" id="nE" type="email" placeholder="Email" required aria-label="Email"><select class="field" id="nM" aria-label="Starting module">${modOpts(S.modules,'Start: ')}</select></div>
+  <div class="grid2" style="gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))"><input class="field" id="nF" placeholder="First Name" required aria-label="First name"><input class="field" id="nL" placeholder="Last Name" aria-label="Last name">
+  <input class="field" id="nE" type="email" placeholder="Email" required aria-label="Email"><input class="field" id="nP" type="tel" placeholder="Phone" aria-label="Phone" autocomplete="off">
+  <label class="dfield"><span>Start date</span><input class="field" id="nS" type="date" value="${todayISO()}" aria-label="Start date"></label><select class="field" id="nM" aria-label="First module">${modOpts(S.modules,'First module: ')}</select></div>
   <button class="btn acc">Invite</button></form>
  <form class="panel" id="fAnn"><h2>Announcements</h2><input class="field" id="annT" placeholder="Message to the crew" required aria-label="Announcement"><button class="btn acc">Post</button>
   ${S.ann.length?`<div style="margin-top:20px">${S.ann.slice().reverse().map(a=>`<div class="certrow" data-annrow><span class="when"><b>${esc(a.text)}</b><br><small>Sent by ${esc(a.by)} ${esc(a.date)}</small>${(()=>{const ak=a.acks||{},yes=S.emps.filter(x=>ak[x.id]),no=S.emps.filter(x=>!ak[x.id]);return`<details class="ackd"><summary>Acknowledged by ${yes.length} of ${S.emps.length}</summary><div class="ackcols"><div><b>Not yet (${no.length})</b>${no.length?`<ul>${no.map(x=>`<li>${esc(full(x))}</li>`).join('')}</ul>`:'Everyone has acknowledged it.'}</div><div><b>Acknowledged (${yes.length})</b>${yes.length?`<ul>${yes.map(x=>`<li>${esc(full(x))} · ${esc(ak[x.id])}</li>`).join('')}</ul>`:'No one yet.'}</div></div></details>`})()}</span><button type="button" class="x" data-takedown="${a.id}">Take down</button></div>`).join('')}</div>`:'<p class="note">No announcements posted.</p>'}</form>`;
@@ -781,12 +814,14 @@ function manager(){
  $('copyRep').onclick=async()=>{const txt=[...$('report').querySelectorAll('tr:not(.mdet)')].map(r=>[...r.cells].map(c=>(c.querySelector('.goalin')?.value??c.textContent).trim()).join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Report copied. Paste it into a doc or sheet to print.')}catch(err){toast('Copy was blocked by the browser.')}};
  $('newMod').onclick=()=>{S.draft={id:null,name:'',cat:'Front of House',img:'',steps:[{t:'',blocks:[newBlock('text'),newBlock('video'),newBlock('quiz')]}]};save();go('module')};
  $('editMod').onclick=()=>{S.draft=JSON.parse(JSON.stringify(mod($('editSel').value)));save();go('module')};
- $('mgEmp').onclick=()=>{S.empSel=$('empSel').value;save();go('employee')};
+ document.querySelector('.emptab').onclick=ev=>{const r=ev.target.closest('tr.erow');if(r){S.empSel=r.dataset.emp;save();go('employee')}};
+ document.querySelector('.emptab').onkeydown=ev=>{const r=ev.target.closest('tr.erow');if(r&&ev.key==='Enter'&&ev.target===r){S.empSel=r.dataset.emp;save();go('employee')}};
+ $('empQ').oninput=()=>{const q=$('empQ').value.trim().toLowerCase();let n=0;document.querySelectorAll('.emptab tr.erow').forEach(r=>{const hit=!q||r.textContent.toLowerCase().includes(q);r.hidden=!hit;if(hit)n++});document.querySelector('.emptab tr.enone').hidden=n>0};
  $('fAssign').onsubmit=ev=>{ev.preventDefault();const e=emp($('aEmp').value),m=$('aMod').value;
   if(e.trained.includes(m)){toast(`${e.first} is already trained on ${mod(m).name}.`);return}
   if(!e.assigned.includes(m))e.assigned.push(m);e.requested=e.requested.filter(x=>x!==m);save();manager();toast(`${mod(m).name} assigned to ${e.first}.`)};
  document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>{const[eid,m]=b.dataset.approve.split('|'),e=emp(eid);e.requested=e.requested.filter(x=>x!==m);if(!e.assigned.includes(m))e.assigned.push(m);save();manager();toast(`Approved: ${mod(m).name} for ${e.first}.`)});
- $('fAdd').onsubmit=ev=>{ev.preventDefault();const f=$('nF').value.trim();S.emps.push({id:'e'+Date.now(),first:f,last:$('nL').value.trim(),email:$('nE').value.trim(),title:'Crew Member',mgr:false,trained:[],certs:{},assigned:[...new Set([...reqIds(),$('nM').value])],requested:[],prog:{}});save();manager();toast(`Invite created for ${f}.${reqIds().length?' Required modules are assigned too.':''}`)};
+ $('fAdd').onsubmit=ev=>{ev.preventDefault();const f=$('nF').value.trim();S.emps.push({id:'e'+Date.now(),first:f,last:$('nL').value.trim(),email:$('nE').value.trim(),phone:$('nP').value.trim(),start:$('nS').value||todayISO(),title:'Crew Member',mgr:false,trained:[],certs:{},assigned:[...new Set([...reqIds(),$('nM').value])],requested:[],prog:{}});save();manager();toast(`Invite created for ${f}.${reqIds().length?' Required modules are assigned too.':''}`)};
  $('fAnn').onsubmit=ev=>{ev.preventDefault();S.ann.push({id:'a'+Date.now(),text:$('annT').value.trim(),by:me().first,byId:me().id,date:today(),acks:{[me().id]:today()}});save();manager();toast('Announcement posted. Crew will be asked to acknowledge it.')};
 }
 
@@ -871,7 +906,7 @@ function reportPDF(kind,eid){
  const e=emp(eid);
  pdfHeader(d,'Employee Training Report',`Created ${when} by ${full(u)}`);
  d.text(d.M,d.y,full(e),{f:'B',sz:18,color:'#272635'});d.y+=24;
- d.text(d.M,d.y,[e.mgr?(e.title||'Manager')+'  •  Manager access':e.title,e.email].filter(Boolean).join('  •  '),{sz:9.5,color:'#5d5c6e'});d.y+=16;
+ d.text(d.M,d.y,[e.mgr?(e.title||'Manager')+'  •  Manager access':e.title,e.email,e.phone,e.start?'Started '+fmtD(e.start):''].filter(Boolean).join('  •  '),{sz:9.5,color:'#5d5c6e',max:d.W-2*d.M});d.y+=16;
  const tr=S.modules.filter(m=>e.trained.includes(m.id)).length,ip=S.modules.filter(m=>['ip','as'].includes(status(e,m.id))).length;
  d.text(d.M,d.y,`Trained on ${tr} of ${S.modules.length} positions  •  ${ip} in training`,{sz:9.5,color:'#5d5c6e'});d.y+=22;
  const R=d.W-d.M,C=[d.M,d.M+170,d.M+290,d.M+390];
@@ -900,6 +935,8 @@ function employee(){
    <label><span class="sr">First name</span><input class="field" id="eF" value="${esc(e.first)}" placeholder="First Name" required></label>
    <label><span class="sr">Last name</span><input class="field" id="eL" value="${esc(e.last)}" placeholder="Last Name"></label>
    <label><span class="sr">Email</span><input class="field" id="eE" type="email" value="${esc(e.email)}" placeholder="Email"></label>
+   <label><span class="sr">Phone</span><input class="field" id="eP" type="tel" value="${esc(e.phone||'')}" placeholder="Phone"></label>
+   <label class="dfield"><span>Start date</span><input class="field" id="eS" type="date" value="${esc(e.start||'')}"></label>
    <label><span class="sr">Job title</span><select class="field" id="eT">${['Crew Member','Shift Lead','Manager','Assistant Manager','General Manager','Owner'].map(t=>`<option ${t===e.title?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <label class="check"><input type="checkbox" id="eM" ${e.mgr?'checked':''}> Manager access (can assign modules and manage crew)</label>
   <button class="btn acc" style="margin-top:10px">Save</button></form>
@@ -910,7 +947,7 @@ function employee(){
   <form class="row" id="fA1" style="margin-top:16px"><label class="sr" for="a1">Module</label><select class="field" id="a1">${modOpts(canAssign)}</select><button class="btn acc" style="flex:0 0 auto" ${canAssign.length?'':'disabled'}>Assign</button></form></section>
  <section class="panel bar"><h2>Remove Employee</h2><div id="rmRow"><button class="x" id="rmEmp">Remove from crew</button></div></section>
  <button class="link" data-go="manager" style="justify-self:start;font-size:16px">← Back to Manager</button>`;
- $('fEmp').onsubmit=ev=>{ev.preventDefault();Object.assign(e,{first:$('eF').value.trim(),last:$('eL').value.trim(),email:$('eE').value.trim(),title:$('eT').value,mgr:$('eM').checked});save();employee();if(e.id===S.user){if(!e.mgr){go('dashboard');toast('Manager access removed from your account.')}else render()}toast('Employee saved.')};
+ $('fEmp').onsubmit=ev=>{ev.preventDefault();Object.assign(e,{first:$('eF').value.trim(),last:$('eL').value.trim(),email:$('eE').value.trim(),phone:$('eP').value.trim(),start:$('eS').value,title:$('eT').value,mgr:$('eM').checked});save();employee();if(e.id===S.user){if(!e.mgr){go('dashboard');toast('Manager access removed from your account.')}else render()}toast('Employee saved.')};
  document.querySelectorAll('[data-uncert]').forEach(b=>b.onclick=()=>{const id=b.dataset.uncert,row=b.closest('.certrow');
   row.innerHTML=`<div class="confirm"><span>Remove ${esc(e.first)}'s <b>${esc(mod(id).name)}</b> certification?</span><button class="btn acc" data-yes>Remove</button><button class="btn" data-no style="border:2px solid #272635">Cancel</button></div>`;
   row.querySelector('[data-no]').onclick=employee;
