@@ -3,6 +3,17 @@
 Every change made to the TrueCrew wireframes through Claude, newest first. Each version has a picture of what the wireframes looked like just before that update.
 The same list appears in the app under **Settings → Change Log** (the `CHANGELOG` list in `index.html`).
 
+## Version 1.18 — 12/9/2026
+
+<img src="img/changelog/v1.18-before.jpg" width="240" alt="Before: Manage Employees in version 1.17 at 820 pixels wide"><br>
+*Before: Manage Employees in version 1.17 at the width of the Claude side panel (820 pixels), with columns running into each other*
+
+### Manage Employees no longer overlaps (App)
+- In version 1.17 the Manage Employees columns had fixed widths, so below about 900 pixels the role tags, phone numbers, dates and Manage buttons spilled into the next column.
+- On wide screens the columns now size themselves to fit what is in them.
+- When the box is narrower, such as on a tablet held upright, in the Claude side panel or on a phone, each employee becomes a small card. The card has the name and Manage button on top, and role, phone, email and start date in labeled columns below. On phones those details sit two per row.
+- Every table on every page was checked at widths from 360 to 1920 pixels, and nothing overlaps.
+
 ## Version 1.17 — 12/9/2026
 
 <img src="img/changelog/v1.17-before.jpg" width="240" alt="Before: Manager tools in version 1.16"><br>

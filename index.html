@@ -251,12 +251,31 @@ table.goalrep .cov small{min-width:44px}
 .emplist .repwrap{margin-top:0}
 .elhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:14px}
 .elhead h2{margin:0}.elhead .field{margin:0;width:min(100%,320px)}
-table.emptab{min-width:680px}
+/* Manage Employees: a table where there is room; below 880px of box width each employee becomes a card with labeled details */
+.emplist{container-type:inline-size}
+table.emptab{table-layout:auto;min-width:0;width:100%}
+.emptab th,.emptab td{white-space:nowrap}
+.emptab td.tdgo{text-align:right}
+@container (max-width:879px){
+ .emplist table.emptab,.emplist .emptab tbody{display:block;width:100%}
+ .emptab thead{display:none}
+ .emptab tr.erow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;padding:12px 14px;border-bottom:1px solid #e1e1e6;background:#fff}
+ .emptab tbody tr.erow:nth-child(even){background:#f6f8fb}
+ .emptab tr.erow td{display:block;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;background:none!important}
+ .emptab td.tdname{grid-column:1/4;grid-row:1}
+ .emptab td.tdgo{grid-column:4;grid-row:1;align-self:center}
+ .emptab td[data-l]::before{content:attr(data-l);display:block;margin-bottom:3px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5d5c6e}
+ .emptab tr.enone{display:block;padding:14px}.emptab tr.enone td{display:block;border:0}
+}
+@container (max-width:539px){
+ .emptab tr.erow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .emptab td.tdname{grid-column:1}.emptab td.tdgo{grid-column:2}
+ .emptab td.tdstart{order:4}.emptab td.tdemail{order:5;grid-column:1/-1}
+}
 .emptab tr.erow{cursor:pointer}.emptab tr.erow:hover td{background:#eaf1f8}
 .ename2{display:flex;align-items:center;gap:10px}.ename2 b{display:block;line-height:1.2}.ename2 small{display:block;color:#5d5c6e;font-weight:600;font-size:12px}
 .eav{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;display:block}.eav img,.eav svg{width:32px;height:32px;object-fit:cover;display:block}
 .emptab .pill{white-space:nowrap}.pill.mg{background:#005696;color:#fff}.pill.cm{background:#ececf0;color:#272635}
-.nowrap{white-space:nowrap}.ebreak{overflow-wrap:anywhere}
 .emptab .x.emgo{border:2px solid #005696;color:#005696;background:#fff;min-height:34px;padding:2px 12px}.emptab .x.emgo:hover{background:#005696;color:#fff}
 .enone td{text-align:center;color:#555;font-style:italic}
 .dfield{position:relative;display:block}.dfield span{position:absolute;left:12px;top:3px;font-size:11px;font-weight:800;color:#555;pointer-events:none}.dfield input{padding-top:16px}
@@ -360,6 +379,12 @@ const OUT='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><p
    Every change made to the TrueCrew wireframes through Claude. Newest first.
    Add a new entry at the top whenever the app changes (CHANGELOG.md mirrors this list). */
 const CHANGELOG=[
+ {date:'12/9/2026',version:'1.18',before:{img:'v1.18-before.jpg',caption:'Manage Employees in version 1.17 at the width of the Claude side panel (820 pixels), with columns running into each other'},items:[
+  {title:'Manage Employees no longer overlaps',where:'App',notes:[
+   'In version 1.17 the Manage Employees columns had fixed widths, so below about 900 pixels the role tags, phone numbers, dates and Manage buttons spilled into the next column.',
+   'On wide screens the columns now size themselves to fit what is in them.',
+   'When the box is narrower, such as on a tablet held upright, in the Claude side panel or on a phone, each employee becomes a small card. The card has the name and Manage button on top, and role, phone, email and start date in labeled columns below. On phones those details sit two per row.',
+   'Every table on every page was checked at widths from 360 to 1920 pixels, and nothing overlaps.']}]},
  {date:'12/9/2026',version:'1.17',before:{img:'v1.17-before.jpg',caption:'Manager tools in version 1.16: Manage Employee was a dropdown, and the side-by-side boxes did not line up'},items:[
   {title:'Manage Employees lists everyone',where:'App',notes:[
    'On the Manager page, Manage Employees is now a table of every employee instead of a dropdown, with columns for role (Manager or Crew Member), phone number, email and start date. Each name also shows the person\'s job title.',
@@ -755,9 +780,9 @@ function manager(){
   <label class="sr" for="rEmp">Employee</label><select class="field" id="rEmp" hidden>${opts(S.emps,e=>`<option value="${e.id}">${esc(full(e))}</option>`)}</select>
   <button class="btn acc" id="pdfRep" style="flex:0 0 auto">Download PDF</button><button class="btn" id="copyRep" style="flex:0 0 auto">Copy</button></div><div id="report"></div></section>
  <section class="panel emplist"><div class="elhead"><h2>Manage Employees</h2><label class="sr" for="empQ">Search employees</label><input class="field" id="empQ" type="search" placeholder="Search name, role, phone or email" autocomplete="off"></div>
-  <div class="repwrap"><table class="rep emptab"><colgroup><col style="width:25%"><col style="width:14%"><col style="width:15%"><col style="width:23%"><col style="width:11%"><col style="width:12%"></colgroup>
+  <div class="repwrap"><table class="rep emptab">
    <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Start date</th><th scope="col"><span class="sr">Manage</span></th></tr></thead>
-   <tbody>${S.emps.slice().sort((a,b)=>full(a).localeCompare(full(b))).map(e=>`<tr class="erow" data-emp="${e.id}"><td><div class="ename2"><span class="eav">${face(e).replace('<svg','<svg width="32" height="32"')}</span><span><b>${esc(full(e))}</b><small>${esc(e.title||'')}</small></span></div></td><td><span class="pill ${e.mgr?'mg':'cm'}">${e.mgr?'Manager':'Crew Member'}</span></td><td class="nowrap">${esc(e.phone||'—')}</td><td class="ebreak">${esc(e.email||'—')}</td><td class="nowrap">${esc(fmtD(e.start)||'—')}</td><td class="c"><button type="button" class="x sm emgo" data-mgemp2="${e.id}" aria-label="Manage ${esc(full(e))}">Manage</button></td></tr>`).join('')}
+   <tbody>${S.emps.slice().sort((a,b)=>full(a).localeCompare(full(b))).map(e=>`<tr class="erow" data-emp="${e.id}"><td class="tdname"><div class="ename2"><span class="eav">${face(e).replace('<svg','<svg width="32" height="32"')}</span><span><b>${esc(full(e))}</b><small>${esc(e.title||'')}</small></span></div></td><td class="tdrole" data-l="Role"><span class="pill ${e.mgr?'mg':'cm'}">${e.mgr?'Manager':'Crew Member'}</span></td><td class="tdphone" data-l="Phone">${esc(e.phone||'—')}</td><td class="tdemail" data-l="Email">${esc(e.email||'—')}</td><td class="tdstart" data-l="Start date">${esc(fmtD(e.start)||'—')}</td><td class="tdgo"><button type="button" class="x sm emgo" data-mgemp2="${e.id}" aria-label="Manage ${esc(full(e))}">Manage</button></td></tr>`).join('')}
    <tr class="enone" hidden><td colspan="6">No employees match your search.</td></tr></tbody></table></div>
   <p class="note">Click an employee to edit their details, training and certifications. ${S.emps.length} employees.</p></section>
  <section class="panel mbar"><h2>Create Module</h2><button class="arrowbtn" id="newMod" aria-label="Create module">${ARROW}</button></section>
